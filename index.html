@@ -1,0 +1,2308 @@
+<title>IRTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#080c0f; --panel:#0f161b; --panel2:#141d23; --line:#1f2c34; --line2:#2b3c46;
+  --ink:#dbe5e8; --ink2:#93a5ad; --ink3:#61757e;
+  --a:#39b9cc; --a-dim:#1d5f6a; --b:#d98b3f; --b-dim:#6d4620;
+  --tap:#bd63ab; --warn:#d6a03c; --bad:#cf5b4e; --good:#58b87a;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Chakra Petch','IBM Plex Sans KR',system-ui,sans-serif;
+  --body:'IBM Plex Sans KR',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+#app{min-height:100%;display:flex;flex-direction:column;padding-inline:16px;padding-block:0 28px;max-width:1500px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);font-weight:600;text-wrap:balance;margin:0}
+a{color:var(--a)}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;padding-block:22px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand h1{font-size:24px;letter-spacing:.02em}
+.brand .sub{font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:.14em;text-transform:uppercase}
+nav.tabs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav.tabs button{font-family:var(--disp);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink2);background:transparent;border:1px solid transparent;border-radius:3px;padding:7px 13px;cursor:pointer}
+nav.tabs button:hover{color:var(--ink);background:var(--panel)}
+nav.tabs button[aria-selected="true"]{color:var(--ground);background:var(--a);border-color:var(--a)}
+nav.tabs button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+
+section.pane{padding-block:18px;flex:1;min-height:0}
+section.pane[hidden]{display:none!important}
+
+.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:6px}
+.field{display:flex;flex-direction:column}
+select,input[type=text],input[type=number],textarea{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:3px;padding:7px 8px;width:100%}
+textarea{line-height:1.5;resize:vertical}
+button.act{font-family:var(--disp);font-weight:600;font-size:13px;background:var(--a);color:#04191d;border:1px solid var(--a);border-radius:3px;padding:8px 14px;cursor:pointer}
+button.act:hover{filter:brightness(1.12)}
+button.act[disabled]{opacity:.45;cursor:default;filter:none}
+button.ghost,label.ghost{font-family:var(--disp);font-weight:600;font-size:12px;background:transparent;color:var(--ink2);border:1px solid var(--line2);border-radius:3px;padding:7px 11px;cursor:pointer}
+button.ghost:hover,label.ghost:hover{color:var(--ink);border-color:var(--a-dim)}
+button.ghost[aria-pressed="true"]{color:var(--ground);background:var(--ink2);border-color:var(--ink2)}
+
+.matchgrid{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:14px;align-items:start}
+@media (max-width:1100px){.matchgrid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px}
+.card h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-family:var(--mono);font-weight:500;margin-bottom:10px}
+.stack{display:flex;flex-direction:column;gap:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.stagewrap{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.stagebar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stagebar .spacer{flex:1}
+canvas#map{display:block;width:100%;height:auto;aspect-ratio:16/9;max-width:100%;background:#060a0c;touch-action:none;cursor:grab}
+canvas#map.drag{cursor:grabbing}
+.timeline{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--a);background:transparent}
+.turnnum{font-family:var(--mono);font-size:13px;color:var(--ink);min-width:88px;font-variant-numeric:tabular-nums}
+
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{border:1px solid var(--line);border-radius:3px;padding:10px;background:var(--panel2)}
+.team .nm{font-family:var(--disp);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+.team dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-family:var(--mono);font-size:11px}
+.team dt{color:var(--ink3)}
+.team dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+
+.log{font-family:var(--mono);font-size:11px;line-height:1.7;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.log .e{display:flex;gap:8px}
+.log .t{color:var(--ink3);min-width:40px;font-variant-numeric:tabular-nums}
+.log .m{flex:1;color:var(--ink2);word-break:break-word}
+.log .m b{color:var(--ink);font-weight:500}
+.log .e{border-left:2px solid transparent;padding-left:7px}
+.ev-intercept{border-left-color:var(--tap)}
+.ev-tap{border-left-color:var(--tap)}
+.ev-detect{border-left-color:var(--tap)}
+.ev-kill{border-left-color:var(--bad)}
+.ev-struct{border-left-color:var(--bad)}
+.ev-decoy{border-left-color:var(--warn)}
+.ev-wound{border-left-color:var(--warn)}
+.ev-tech{border-left-color:var(--a)}
+.ev-bomb{border-left-color:var(--warn)}
+.ev-mine{border-left-color:var(--bad)}
+.ev-scout{border-left-color:var(--ink3)}
+.ev-bomb .m b{color:var(--warn)}
+.ev-build{border-left-color:var(--ink3)}
+.ev-win{border-left-color:var(--good)}
+.ev-intercept .m b,.ev-tap .m b,.ev-detect .m b{color:var(--tap)}
+.ev-kill .m b,.ev-struct .m b{color:var(--bad)}
+.ev-decoy .m b,.ev-wound .m b{color:var(--warn)}
+.ev-tech .m b{color:var(--a)}
+.ev-win .m b{color:var(--good)}
+
+#tip{position:absolute;pointer-events:none;z-index:5;min-width:130px;max-width:230px;
+  background:rgba(10,16,20,.96);border:1px solid var(--line2);border-radius:4px;padding:8px 10px;
+  font-family:var(--mono);font-size:11px;line-height:1.65;color:var(--ink2);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#tip[hidden]{display:none!important}
+#tip .h{font-family:var(--disp);font-size:12px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin-bottom:3px}
+#tip .k{color:var(--ink3)}
+#tip .ta{color:var(--a)}#tip .tb{color:var(--b)}#tip .tp{color:var(--tap)}
+#tip hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+
+.banner{border:1px solid var(--line2);border-left:3px solid var(--a);background:var(--panel2);border-radius:3px;padding:10px 12px;font-size:13px}
+.banner.win{border-left-color:var(--good)}
+.banner.err{border-left-color:var(--bad)}
+
+table.grid{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+table.grid th,table.grid td{border:1px solid var(--line);padding:6px 9px;text-align:right}
+table.grid th{color:var(--ink3);font-weight:500;background:var(--panel2)}
+table.grid td:first-child,table.grid th:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--a)}
+
+.editgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.editgrid{grid-template-columns:1fr}}
+textarea#code{height:min(58vh,520px);font-size:12px}
+.doc{font-size:13px;color:var(--ink2)}
+.doc h4{font-family:var(--disp);font-size:13px;color:var(--ink);margin:16px 0 6px}
+.doc h4:first-child{margin-top:0}
+.doc code{font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:1px 4px;color:var(--a)}
+.doc pre{font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px;overflow-x:auto;color:var(--ink)}
+.doc ul{margin:6px 0;padding-left:18px}
+.doc li{margin:3px 0}
+
+.rules{max-width:74ch;display:flex;flex-direction:column;gap:20px}
+.rules h2{font-size:17px;color:var(--ink)}
+.rules h3{font-size:13px;font-family:var(--mono);font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin-bottom:6px}
+.rules p{margin:0 0 8px;color:var(--ink2)}
+.rules ul{margin:0;padding-left:18px;color:var(--ink2)}
+.rules li{margin:4px 0}
+.rules b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;border:1px solid var(--line2)}
+.muted{color:var(--ink3);font-size:12px}
+.mono{font-family:var(--mono)}
+.fixed{font-family:var(--mono);font-size:12px;color:var(--ink2);background:var(--panel2);border:1px dashed var(--line2);border-radius:3px;padding:7px 8px}
+label.pick{display:flex;gap:7px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--ink2);cursor:pointer}
+label.pick input{width:auto;accent-color:var(--a)}
+label.pick:has(input:checked){color:var(--ink)}
+.filebtn{display:inline-block}
+.mylist{display:flex;flex-direction:column;gap:8px;max-height:min(60vh,560px);overflow:auto}
+.mybot{border:1px solid var(--line);border-radius:3px;background:var(--panel2);padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+.mybot.cur{border-color:var(--a-dim);box-shadow:inset 3px 0 0 var(--a)}
+.mytop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.myname{font-family:var(--disp);font-weight:600;font-size:13.5px;color:var(--ink);word-break:break-all}
+.mytime{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--good);border:1px solid color-mix(in srgb,var(--good) 45%,transparent);border-radius:2px;padding:1px 6px}
+.chip.dim{color:var(--a);border-color:var(--a-dim)}
+.myact{gap:6px}
+.myact button.ghost{padding:4px 9px;font-size:11.5px}
+.myact .renin{flex:1;min-width:120px;padding:4px 7px}
+.ask{font-size:12px;color:var(--warn)}
+button.ghost.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+button.ghost.danger:hover{color:#fff;background:var(--bad);border-color:var(--bad)}
+.docbar{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+#docNote{margin:0 0 14px;max-width:74ch}
+#docNote:empty{display:none}
+.md{max-width:78ch;gap:0;display:block;color:var(--ink2);font-size:14px;line-height:1.7}
+.md h2{font-size:18px;color:var(--ink);margin:30px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.md h2:first-child{margin-top:4px;border-top:0;padding-top:0}
+.md h3{font-size:12px;margin:22px 0 8px}
+.md p{margin:0 0 10px}
+.md ul,.md ol{margin:0 0 12px;padding-left:20px}
+.md li{margin:4px 0}
+.md li>ul,.md li>ol{margin:4px 0}
+.md strong{color:var(--ink);font-weight:600}
+.md code{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:1px 4px;color:var(--a)}
+.md pre{font-family:var(--mono);font-size:12px;line-height:1.55;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:12px 14px;overflow-x:auto;color:var(--ink);margin:0 0 14px}
+.md pre code{background:none;border:0;padding:0;color:inherit}
+.md .tablewrap{margin:0 0 14px}
+.md table.grid td,.md table.grid th{text-align:left;font-size:12px;line-height:1.5;vertical-align:top}
+.md table.grid td code{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app">
+<header class="top">
+  <div class="brand">
+    <h1>IRTS</h1>
+    <div class="sub">Information RTS · ver.5.8.0</div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-match" aria-selected="true" aria-controls="pane-match">실험실</button>
+    <button role="tab" id="tab-arena" aria-selected="false" aria-controls="pane-arena">연속 대전</button>
+    <button role="tab" id="tab-edit" aria-selected="false" aria-controls="pane-edit">봇 편집</button>
+    <button role="tab" id="tab-rules" aria-selected="false" aria-controls="pane-rules">규칙</button>
+  </nav>
+</header>
+
+<section class="pane" id="pane-match" role="tabpanel" aria-labelledby="tab-match">
+  <div class="matchgrid">
+    <div class="stack">
+      <div class="card stack">
+        <h3>실험 설정</h3>
+        <div class="field"><span class="lbl">맵 크기</span>
+          <select id="preset">
+            <option value="small">소형 · 100노드 · 350턴</option>
+            <option value="medium" selected>중형 · 150노드 · 450턴</option>
+            <option value="large">대형 · 250노드 · 600턴</option>
+          </select></div>
+        <div class="field"><span class="lbl">시드</span><input type="number" id="seed" value="1" min="0" step="1"></div>
+        <div class="field"><span class="lbl">A팀 봇</span><select id="botA"></select></div>
+        <div class="field"><span class="lbl">B팀 봇</span><select id="botB"></select></div>
+        <div class="row"><button class="act" id="run">경기 실행</button><button class="ghost" id="reseed">시드 +1</button></div>
+        <div class="muted" id="runstat">대기 중</div>
+      </div>
+      <div class="card">
+        <h3>범례</h3>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--a)"></i>A팀</span>
+          <span><i class="sw" style="background:var(--b)"></i>B팀</span>
+          <span><i class="sw" style="background:#2a3942"></i>평지</span>
+          <span><i class="sw" style="background:#3c4a2f"></i>자원지</span>
+          <span><i class="sw" style="background:var(--tap)"></i>도청</span>
+          <span><i class="sw" style="border-radius:50%;background:transparent;border-color:var(--a)"></i>전파권</span>
+          <span><i class="sw" style="background:#5d5566"></i>꺼진 도청</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stagewrap">
+      <div class="stagebar">
+        <span class="lbl" style="margin:0">시점</span>
+        <button class="ghost" data-view="0" aria-pressed="false">A팀</button>
+        <button class="ghost" data-view="1" aria-pressed="false">B팀</button>
+        <button class="ghost" data-view="2" aria-pressed="true">전지적</button>
+        <span class="spacer"></span>
+        <button class="ghost" id="tglRadio" aria-pressed="true">전파권</button>
+        <button class="ghost" id="tglLink" aria-pressed="true">통신선</button>
+        <button class="ghost" id="tglFit">맞춤</button>
+      </div>
+      <div style="position:relative">
+        <canvas id="map" width="1152" height="648"></canvas>
+        <div id="tip" hidden></div>
+      </div>
+      <div class="timeline">
+        <button class="act" id="play" style="min-width:74px">재생</button>
+        <span class="turnnum" id="turnlbl">0 / 0</span>
+        <input type="range" id="scrub" min="0" max="0" value="0">
+        <select id="speed" style="width:auto"><option value="1">1x</option><option value="3" selected>3x</option><option value="8">8x</option><option value="20">20x</option></select>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h3>전황</h3>
+        <div class="score">
+          <div class="team" id="tA"></div>
+          <div class="team" id="tB"></div>
+        </div>
+        <div id="verdict" style="margin-top:11px"></div>
+      </div>
+      <div class="card">
+        <h3>이벤트 로그</h3>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="pane-arena" role="tabpanel" aria-labelledby="tab-arena" hidden>
+  <div class="matchgrid" style="grid-template-columns:260px minmax(0,1fr)">
+    <div class="card stack">
+      <h3>리그 설정</h3>
+      <div class="field"><span class="lbl">맵 크기</span>
+        <select id="aPreset">
+          <option value="random" selected>랜덤 · 경기마다 소형·중형·대형 중 하나</option>
+          <option value="small">소형 · 100노드</option>
+          <option value="medium">중형 · 150노드</option>
+          <option value="large">대형 · 250노드</option>
+        </select></div>
+      <div class="field"><span class="lbl">시드</span><div class="fixed">5개 · 두 봇이 자리를 바꿔 한 시드에 2경기</div></div>
+      <div class="field"><span class="lbl">참가 봇</span><div id="aBots" class="stack" style="gap:5px;margin-top:2px"></div></div>
+      <div class="row"><button class="act" id="aRun">리그 실행</button><button class="ghost" id="aStop">중단</button></div>
+      <div class="bar"><i id="aBar" style="width:0%"></i></div>
+      <div class="muted" id="aStat">대기 중</div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>레이팅과 승률표 (행 = 해당 봇 기준)</h3><div class="tablewrap" id="aMatrix"><p class="muted">리그를 실행하면 결과가 표시됩니다.</p></div></div>
+      <div class="card"><h3>종료 사유 · 본진 추정 정확도</h3><div class="tablewrap" id="aMeta"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="pane-edit" role="tabpanel" aria-labelledby="tab-edit" hidden>
+  <div class="editgrid">
+    <div class="card stack">
+      <div class="row">
+        <div class="field" style="flex:1;min-width:180px"><label class="lbl" for="botName">봇 이름</label><input type="text" id="botName" maxlength="40" placeholder="예: 3세대 · 도청 우선"></div>
+        <div class="row" style="align-self:flex-end">
+          <button class="ghost" id="newBot">새 봇</button>
+          <button class="ghost" id="saveBot">저장</button>
+          <button class="act" id="regBot">내 봇으로 등록</button>
+        </div>
+      </div>
+      <textarea id="code" spellcheck="false" aria-label="봇 소스" placeholder="// 봇 소스를 붙여 넣거나 새로 작성합니다.
+// 파일 전체가 함수 본문이며, setup과 turn을 가진 객체를 돌려줍니다.
+// 형식과 규칙은 규칙 탭의 봇 제작 명세에 있습니다.
+
+return {
+  setup(ctx) { return { bases: ctx.mySlots.slice(0, 4), hq: ctx.mySlots[1] }; },
+  turn(obs, ctx) { return []; }
+};"></textarea>
+      <div id="codeStat" class="muted" role="status">저장하면 이 브라우저에 남고, 등록하면 실험실과 연속 대전의 봇 목록에 나타납니다.</div>
+    </div>
+    <div class="card stack">
+      <h3>저장한 봇</h3>
+      <div id="myList" class="mylist"></div>
+      <div class="row">
+        <label class="ghost filebtn" for="fileIn">파일에서 가져오기</label>
+        <input type="file" id="fileIn" accept=".js,.txt,text/javascript,text/plain" hidden>
+      </div>
+      <p class="muted" id="storeNote">저장한 봇은 이 브라우저에만 보관됩니다. 다른 기기에서 쓰려면 파일로 옮겨 가져오세요.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+  <div class="docbar row">
+    <div class="row" role="group" aria-label="문서">
+      <button class="ghost" data-doc="player" aria-pressed="true">규칙 안내</button>
+      <button class="ghost" data-doc="spec" aria-pressed="false">봇 제작 명세</button>
+    </div>
+    <span class="spacer" style="flex:1"></span>
+    <div class="row" id="specTools" hidden>
+      <button class="act" id="dlSpec">BOT-SPEC.md 내려받기</button>
+      <button class="ghost" id="cpSpec">내용 복사</button>
+    </div>
+  </div>
+  <p class="muted" id="docNote"></p>
+  <article class="rules md" id="docBody"></article>
+</section>
+</div>
+
+<script>
+"use strict";
+/* ═══════════════ 0. 유틸 ═══════════════ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ═══════════════ 1. 맵 생성 ═══════════════ */
+const SLOT8=[0.30,0.42,0.52,0.62,0.72,0.82,0.91,1.0];
+let SLOT_JITTER=6;   // 깊이 목표에 맞는 후보 상위 몇 개 중에서 무작위로 고르는가 (1이면 결정적)
+const PRESETS={
+  small :{N:100,turns:350,popCap:15,resPairs:7 ,depths:SLOT8,label:'소형'},
+  medium:{N:150,turns:450,popCap:30,resPairs:10,depths:SLOT8,label:'중형'},
+  large :{N:250,turns:600,popCap:40,resPairs:15,depths:SLOT8,label:'대형'}
+};
+const BASE_P={
+  // 통신: 거점 전파 반경 A1, 중계탑 전파 반경 A2, A3칸 이내 구조물끼리 연결, 명령은 턴당 A4홉
+  A1:2,A2:2,A3:4,A4:2, DECOY_DELAY:0, DECOY_CAP:3, TTL:15,   // 위장 거점은 한 턴에 명령을 DECOY_CAP개까지 보낸다 (0이면 무제한)
+  LINK_COV:1,        // 이어진 두 구조물 사이의 경로도 전파권에 넣는다
+  // 경제
+  GOLD0:30,INC:2,RESINC:1, BASEHP:60, BASES_N:4,
+  TURRET_F0:4, TURRET_STEP:3, HP_STEP:20, UP_MAX:5, UP_COST:20, REGEN:1, REGEN_DELAY:5, REGEN_SCALE:0, UP_QUAD:1,   // REGEN_SCALE: 회복 유예를 노드 수/100배로 · UP_QUAD: 강화비를 단계 제곱으로
+   TURRET_K:6, SIEGE_BONUS:0, SIEGE_KMAX:10, CAPTURE_HEAD:2, SIEGE_HOLD:1, CAPTURE_AGE:100,   // 암호책이 CAPTURE_AGE턴 늙을 때마다 탑이 그 거점 명령을 1건 더 기억한다   // TURRET_K낱말이면 포탑이 꺼지고, 넘는 한 낱말마다 공성 +SIEGE_BONUS (SIEGE_KMAX까지) · 노획에 첫 부호를 붙인다   // 거점 포탑 화력·강화 레벨마다 화력/최대 HP 증가·최대 단계·단계 값(다음 단계 × 20)·적이 없을 때 턴당 회복
+  TOWER_COST:4,TOWER_HP:5,   // 위장 거점에서 결제해도 값이 같다 — 숨기는 데 세금이 붙으면 아무도 숨기지 않는다(58장)
+  // 도청: 적 전파권 안의 칸에 심는다. 그 칸을 덮는 가장 가까운 적 구조물이 뿌리가 되고,
+  //       SPREAD_TURNS마다 한 홉씩 TAP_DEPTH홉까지 퍼진다. 구조물이 무너질 때만 사라진다
+  TAP_COST:5, SPREAD_TURNS:5, TAP_DEPTH:2,
+  TAP_DIST:1,   // 들은 명령의 발신 거점까지 거리를 알려준다
+  // 암호책 교체: 값은 RECODE_COST, 한 번 쓸 때마다 RECODE_STEP씩 오르고 경기당 RECODE_MAX번까지. 꺼진 도청기를 다시 켜는 값은 TAP_REARM
+  RECODE_COST:20, RECODE_STEP:20, RECODE_MAX:3, RECODE_GRACE:8, AUTH_ON:1, AUTH_N:2, TAP_REARM:10,
+  // 지뢰: 내 전파권 안의 길에 깐다. MINE_TTL턴 뒤 사라지고, 밟은 적 지상 유닛마다 MINE_DMG(총 MINE_CAP까지, HP 낮은 유닛부터). 드론만 보고, 드론이 서면 해체된다
+  MINE_COST:6, MINE_TTL:18, MINE_DMG:2, MINE_CAP:6,   // MINE_CAP: 지뢰 하나가 주는 피해 총량 — 뭉친 무리 하나를 통째로 갈아버리지 못하게
+  MINE_ON:0, SWEEP_ON:0,   // 규칙 창고: 지뢰와 소해 드론 (RULES-WAREHOUSE.md). 1로 켜면 되살아난다
+  HP_BAND:3, CAPTURE_N:2, CAPTURE_T:10, BURN_ON:1,   // 적 거점 HP 표시 단계 · 노획되는 통신 건수와 기억 턴 · 소각 허용
+  KEY_NEED:8,   // 해독 낱말 수의 기준 척도 (봇의 정규화용)
+  JUDGE_K:0.05, JUDGE_ABS:0, JUDGE_EPS:0.1, JUDGE_KMAX:10,   // 제한 턴 점수 = 본진 HP 비율 + 상대 본진 암호책 한 낱말당 JUDGE_K (JUDGE_KMAX낱말까지)
+  // 시야·지형·고립
+  LOS:1,HILL_SIGHT:1,   // 산은 시야를 가리고, 구릉에 서면 더 멀리 본다
+  SCOUT_REPORT:1,       // 전파권 밖 유닛의 관측은 보류된다. 전파권에 다시 닿아야 한꺼번에 들어온다
+  FOG_MAP:1,            // 가본 적 없는 노드의 좌표·간선·거리를 감춘다
+  ISO_FREE:1, ISO_DMG:1.5, ISO_ATK:0.5,   // 고립 유닛은 마지막 명령을 이행하되 1.5배로 맞고 절반만 때린다
+  EXPLORE:0,            // (규칙 창고) 1이면 보병은 팀이 본 적 없는 노드로 진입하지 못한다
+  TURN_MS:100,TIMEOUTS:5,
+  SCOUT:{cost:5,speed:2,sight:2,hp:1,atk:0},INF:{cost:8,speed:1,sight:1,hp:3,atk:1},
+  DRONE:{cost:10,speed:3,sight:4,hp:1,atk:0},SWEEPER:{cost:20,speed:3,sight:4,hp:1,atk:0},DRONE_POP:0,
+  SWEEP_MAX:1, SWEEP_R:1, SWEEP_LINK:2};   // 소해 드론: 팀당 SWEEP_MAX기, 선 칸에서 SWEEP_R칸까지 해체, 아군 정찰병이 SWEEP_LINK칸 안에 있어야 한다
+
+/* ── 지형: 프랙탈 노이즈 ── */
+/* ── 마인크래프트식 프랙탈 노이즈 지형 ─────────────────────────
+   맵은 (1-x,1-y) 점대칭이므로 노이즈 필드도 대칭화한다.
+   고도 노이즈 → 평지/구릉/산,  수계 노이즈의 영점선 → 강.
+   강은 "면"이 아니라 부호가 뒤집히는 "선"이므로 간선 속성이 된다. */
+function valueNoise(seed,G){
+  const R=mulberry32(seed>>>0), v=new Float32Array(G*G);
+  for(let i=0;i<v.length;i++)v[i]=R()*2-1;
+  const sm=t=>t*t*t*(t*(t*6-15)+10);          // smootherstep
+  const at=(i,j)=>v[((j%G)+G)%G*G+((i%G)+G)%G];
+  return (x,y)=>{
+    const fx=x*G, fy=y*G, ix=Math.floor(fx), iy=Math.floor(fy);
+    const tx=sm(fx-ix), ty=sm(fy-iy);
+    const a=at(ix,iy), b=at(ix+1,iy), c=at(ix,iy+1), d=at(ix+1,iy+1);
+    return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty;
+  };
+}
+// 옥타브를 겹쳐 프랙탈 지형을 만든다. 낮은 옥타브가 산맥, 높은 옥타브가 잔주름.
+function fbm(seed,{oct=5,lac=2,gain=0.5,base=4}={}){
+  const L=[];for(let i=0;i<oct;i++)L.push(valueNoise(seed+i*7919, base<<i));
+  return (x,y)=>{let s=0,a=1,m=0;
+    for(let i=0;i<oct;i++){s+=a*L[i](x,y);m+=a;a*=gain;}
+    return s/m;};
+}
+// 점대칭화: f(p) = f(-p). 지형이 양 진영에 공평하게 놓인다.
+const sym=f=>(x,y)=>(f(x,y)+f(1-x,1-y))/2;
+
+// 분위수로 자른다. 시드·크기가 달라도 지형 비율이 일정하게 유지된다.
+function quantile(vals,q){const s=vals.slice().sort((a,b)=>a-b);
+  return s[Math.min(s.length-1,Math.max(0,Math.round(q*(s.length-1))))];}
+
+/* map(genMap 결과)에 지형을 붙인다. map 자체는 건드리지 않고 새 필드만 추가한다. */
+function addTerrain(map,opt={}){
+  // 밀도는 측정으로 정했다. 무겁게 깔면 길이 하나로 줄어 정보의 총값이 오히려 떨어진다
+  // 지형은 규칙 창고에 있다 (RULES-WAREHOUSE.md). 되살릴 때의 값: {mountain:0.08, hill:0.20, fordRate:0.40, fordCost:2}
+  const O=Object.assign({mountain:0, hill:0, forest:0, riverFreq:2, fordRate:1,
+                         hillCost:2, mountainCost:0, fordCost:0},opt); // cost 0 = 통행 불가
+  if(O.off){ // 지형 없는 균질 그래프 (대조군)
+    const flat=new Array(map.N).fill('PLAIN');
+    return Object.assign(map,{terrain:flat,elev:new Float32Array(map.N),river:new Map(),
+      ekey:(x,y)=>x<y?x+'_'+y:y+'_'+x,cost:()=>1,nodeCost:()=>1,terOpt:O,terFix:0});
+  }
+  const seed=map.seed*104729+17;
+  const hF=fbm(seed,{oct:5,base:3});
+  const rF=fbm(seed+555,{oct:3,base:O.riverFreq});
+  const N=map.N;
+  const elev=new Float32Array(N), riv=new Float32Array(N);
+  // 맵이 더는 대칭이 아니므로 필드를 그대로 샘플링한다. 균형은 공정성 검사가 본다
+  for(let i=0;i<N;i++){
+    const n=map.nodes[i];
+    elev[i]=hF(n.x,n.y); riv[i]=rF(n.x,n.y);
+  }
+  // 수계 노이즈를 중앙값으로 영점 조정한다. 조정 없이는 부호가 한쪽으로 쏠려 강이 안 생긴다
+  const rs=[];for(let i=0;i<N;i++)rs.push(riv[i]);
+  const rMid=quantile(rs,0.5);
+  for(let i=0;i<N;i++)riv[i]-=rMid;
+  const hs=[];for(let i=0;i<N;i++)hs.push(elev[i]);
+  const tMt=quantile(hs,1-O.mountain), tHl=quantile(hs,1-O.mountain-O.hill);
+  // 숲은 고도가 아니라 수계 노이즈의 절댓값이 작은 곳 — 물가에 우거진다
+  const av=[];for(let i=0;i<N;i++)av.push(Math.abs(riv[i]));
+  const tFo=O.forest>0?quantile(av,O.forest):-1;
+  const ter=new Array(N).fill('PLAIN');
+  for(let i=0;i<N;i++){
+    if(O.mountain>0&&elev[i]>=tMt){ter[i]='MT';continue;}
+    if(O.hill>0&&elev[i]>=tHl){ter[i]='HILL';continue;}
+    ter[i]= (tFo>=0&&Math.abs(riv[i])<=tFo)?'FOREST':'PLAIN';
+  }
+  // 거점 슬롯·자원지는 평지로 고정한다. 시작 지점이 산이면 불공평하다
+  for(const b of map.slotsA.concat(map.slotsB)) if(ter[b]==='MT'||ter[b]==='HILL') ter[b]='PLAIN';
+  for(const r of map.resNodes) if(ter[r]==='MT'||ter[r]==='HILL') ter[r]='PLAIN';
+  const ekey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+  const cross=[];
+  for(const [a,b] of map.edges) if((riv[a]<0)!==(riv[b]<0)) cross.push([a,b]);
+  const R=mulberry32(seed+31), river=new Map();
+  for(const [a,b] of cross) river.set(ekey(a,b), R()<O.fordRate?'FORD':'RIVER');
+  const nodeCost=i=>ter[i]==='MT'?O.mountainCost:ter[i]==='HILL'?O.hillCost:1;
+  const cost=(a,b)=>{
+    const nb=nodeCost(b); if(nb===0) return 0;            // 산은 통행 불가
+    const r=river.get(ekey(a,b));
+    if(r==='RIVER') return 0;                              // 다리 없는 강
+    return nb+(r==='FORD'?O.fordCost:0);
+  };
+  // ── 연결성 복구: 끊긴 덩어리가 남지 않게 강을 여울로 연다(대칭 유지) ──
+  const comp=()=>{const c=new Int32Array(N).fill(-1);let k=0;
+    for(let s0=0;s0<N;s0++){ if(c[s0]>=0)continue; const q=[s0];c[s0]=k;
+      while(q.length){const u=q.pop();for(const v of map.adj[u])if(c[v]<0&&cost(u,v)>0){c[v]=k;q.push(v);}}
+      k++;} return {c,k};};
+  let fix=0;
+  for(let it=0;it<N;it++){
+    const {c,k}=comp(); if(k<=1)break;
+    // 가장 큰 덩어리와 다른 덩어리를 잇는 강 간선을 하나 연다
+    const size={};for(let i=0;i<N;i++)size[c[i]]=(size[c[i]]||0)+1;
+    let big=0;for(const g in size)if(size[g]>size[big])big=+g;
+    let done=false;
+    for(const [a,b] of cross){
+      if(nodeCost(a)===0||nodeCost(b)===0)continue;
+      if((c[a]===big)===(c[b]===big))continue;
+      river.set(ekey(a,b),'FORD'); fix++; done=true; break;
+    }
+    if(!done){ // 강으로 못 잇는 덩어리는 산을 하나 깎아 연다
+      let opened=false;
+      for(let i=0;i<N&&!opened;i++){ if(ter[i]!=='MT')continue;
+        let touchBig=false,touchOther=false;
+        for(const v of map.adj[i]){ if(nodeCost(v)===0)continue; if(c[v]===big)touchBig=true; else touchOther=true; }
+        if(touchBig&&touchOther){ter[i]='HILL';fix++;opened=true;}
+      }
+      if(!opened)break;
+    }
+  }
+  // 지형 반영 최단거리(다익스트라, 비용 기준)
+  const spath=s0=>{const d=new Int32Array(N).fill(-1),pq=[[0,s0]];d[s0]=0;
+    while(pq.length){pq.sort((x,y)=>y[0]-x[0]);const [du,u]=pq.pop();
+      if(du>d[u])continue;
+      for(const v of map.adj[u]){const c2=cost(u,v);if(c2<=0)continue;
+        const nd=du+c2; if(d[v]<0||nd<d[v]){d[v]=nd;pq.push([nd,v]);}}}
+    return d;};
+  return Object.assign(map,{terrain:ter,elev,rivNoise:riv,river,ekey,cost,nodeCost,spath,terOpt:O,terFix:fix});
+}
+
+function segHit(a,b,c,d){
+  const s=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));
+  if(a===c||a===d||b===c||b===d)return false;
+  const d1=s(c,d,a),d2=s(c,d,b),d3=s(a,b,c),d4=s(a,b,d);
+  return d1!==d2&&d3!==d4;
+}
+let TERRAIN_DEFAULT={forest:0.35};   // 실험 표준 지형: 숲 35%. {off:true}를 넘기면 지형 없는 대조군
+function genMap(seed,presetKey,terrOpt){
+  // 대칭 맵은 폐기했다. 거울상이 있으면 자기 슬롯을 뒤집는 것만으로 적 슬롯이 복원되므로,
+  // 거점 후보를 감추는 것이 불가능해진다. 대신 무작위로 만들고 공정성을 검사한다.
+  const P=PRESETS[presetKey], N=P.N;
+  let best=null;
+  for(let attempt=0;attempt<40;attempt++){
+    const m=buildMap(seed*7919+attempt*104729+13, N, P, terrOpt);
+    if(!m) continue;
+    const f=fairness(m);
+    if(!best||f.err<best.f.err) best={m,f};
+    if(f.ok) break;
+  }
+  const m0=best.m; m0.seed=seed; m0.preset=presetKey; m0.fair=best.f;
+  return m0;
+}
+// ── 한 장의 맵 후보를 만든다 ──────────────────────────────
+function buildMap(rseed,N,P,terrOpt){
+  const rnd=mulberry32(rseed);
+  const HH=(P.HH!=null?P.HH:0.56);   // 세로 높이 (가로는 1.0). 작을수록 길쭉하다
+  const sp=Math.sqrt(HH/N), minD=sp*0.80;
+  const pts=[]; let guard=0;
+  while(pts.length<N&&guard<300000){
+    guard++;
+    const x=0.02+rnd()*0.96, y=(0.5-HH/2)+0.02+rnd()*(HH-0.04);
+    let ok=true;
+    for(const q of pts){const dx=q.x-x,dy=q.y-y;if(dx*dx+dy*dy<minD*minD){ok=false;break;}}
+    if(ok)pts.push({x,y});
+  }
+  while(pts.length<N)pts.push({x:0.02+rnd()*0.96,y:(0.5-HH/2)+0.02+rnd()*(HH-0.04)});
+  const nodes=pts.map((p2,i)=>({id:i,x:p2.x,y:p2.y}));
+  // 평면 간선: 가까운 쌍부터, 교차하지 않는 것만
+  const thr=sp*2.15, cand=[];
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d2=dx*dx+dy*dy;
+    if(d2<thr*thr)cand.push({i,j,d:d2});
+  }
+  cand.sort((a,b)=>a.d-b.d);
+  const edges=[],key=new Set(),adj=Array.from({length:N},()=>[]);
+  const tryAdd=(i,j)=>{
+    if(i===j)return false;
+    const k=i<j?i+'_'+j:j+'_'+i; if(key.has(k))return false;
+    for(const e of edges){if(segHit(nodes[i],nodes[j],nodes[e[0]],nodes[e[1]]))return false;}
+    key.add(k);edges.push([i,j]);adj[i].push(j);adj[j].push(i);return true;
+  };
+  for(const c of cand) tryAdd(c.i,c.j);
+  // 연결 보정
+  const par=new Int32Array(N).map((_,i)=>i);
+  const find=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
+  const uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[a]=b;};
+  for(const e of edges)uni(e[0],e[1]);
+  let safety=0;
+  while(safety++<N){
+    const roots=new Set();for(let i=0;i<N;i++)roots.add(find(i));
+    if(roots.size<=1)break;
+    let pick=null;
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+      if(find(i)===find(j))continue;
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=dx*dx+dy*dy;
+      if(!pick||d<pick.d)pick={i,j,d};
+    }
+    if(!pick)break;
+    const k=pick.i<pick.j?pick.i+'_'+pick.j:pick.j+'_'+pick.i;
+    if(!key.has(k)){key.add(k);edges.push([pick.i,pick.j]);adj[pick.i].push(pick.j);adj[pick.j].push(pick.i);}
+    uni(pick.i,pick.j);
+  }
+  for(let i=0;i<N;i++)adj[i].sort((a,b)=>a-b);
+  // 전 노드 쌍 홉 거리
+  const dist=new Int16Array(N*N).fill(-1), q=new Int32Array(N);
+  for(let s0=0;s0<N;s0++){
+    let h=0,t=0;q[t++]=s0;dist[s0*N+s0]=0;
+    while(h<t){const u=q[h++];const du=dist[s0*N+u];
+      for(const v of adj[u])if(dist[s0*N+v]<0){dist[s0*N+v]=du+1;q[t++]=v;}}
+  }
+  const D=(a,b)=>dist[a*N+b];
+  // 진영: 왼쪽 끝과 오른쪽 끝에서 각각 자란다
+  let L=0,R=0;
+  for(let i=1;i<N;i++){ if(nodes[i].x<nodes[L].x)L=i; if(nodes[i].x>nodes[R].x)R=i; }
+  const side=new Int8Array(N).fill(-1);
+  for(let i=0;i<N;i++){
+    const dl=D(L,i), dr=D(R,i);
+    if(dl<0&&dr<0)continue;
+    if(dl<0){side[i]=1;continue;} if(dr<0){side[i]=0;continue;}
+    side[i]= dl<dr?0 : dr<dl?1 : (nodes[i].x<0.5?0:1);
+  }
+  // 거점 슬롯 8곳: 중앙선(반대 진영 최근접)까지의 깊이가 고르게 퍼지도록 고른다
+  const SR=mulberry32((rseed>>>0)+90001);
+  const pickSlots=(t)=>{
+    const pool=[];for(let i=0;i<N;i++)if(side[i]===t)pool.push(i);
+    if(pool.length<10)return null;
+    const depth=new Map();
+    for(const i of pool){
+      let m2=99; for(let j=0;j<N;j++) if(side[j]===1-t){const d=D(i,j);if(d>=0&&d<m2)m2=d;}
+      depth.set(i,m2);
+    }
+    let maxDep=0;for(const v of depth.values())if(v<90&&v>maxDep)maxDep=v;
+    const wants=SLOT8.map(f=>Math.max(1,Math.round(f*maxDep)));
+    for(let i=1;i<wants.length;i++)if(wants[i]<=wants[i-1])wants[i]=wants[i-1]+1;
+    const out=[];
+    for(const want of wants){
+      // 깊이 목표에 맞는 후보들 중에서 무작위로 고른다.
+      // 늘 최선을 고르면 배치가 결정적이 되어, 맵만 보고 적 슬롯을 그대로 복원할 수 있다
+      const cands=[];
+      for(const i of pool){
+        if(out.includes(i))continue;
+        let near=999;for(const b of out)near=Math.min(near,D(i,b));
+        if(near<2)continue;
+        cands.push({i,sc:Math.abs((depth.get(i)||99)-want)*100-near});
+      }
+      if(!cands.length)continue;
+      cands.sort((a,b)=>a.sc-b.sc);
+      const k=Math.min(cands.length, SLOT_JITTER);
+      out.push(cands[Math.floor(SR()*k)].i);
+    }
+    if(out.length<8)for(const i of pool){if(out.length>=8)break;if(!out.includes(i))out.push(i);}
+    return out.length===8?out:null;
+  };
+  const slotsA=pickSlots(0), slotsB=pickSlots(1);
+  if(!slotsA||!slotsB)return null;
+  // 자원지
+  const type=new Array(N).fill('PLAIN');
+  for(const b of slotsA)type[b]='BASE';for(const b of slotsB)type[b]='BASE';
+  const resNodes=[];
+  for(const t of [0,1]){
+    const pool=[];for(let i=0;i<N;i++)if(side[i]===t&&type[i]==='PLAIN')pool.push(i);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    let got=0;
+    for(const c of pool){
+      if(got>=P.resPairs)break;
+      let ok=true;
+      for(const r of resNodes)if(D(c,r)<2){ok=false;break;}   // 자원지끼리 2칸 이상 (3칸이면 소형에 설정의 40%만 깔렸다)
+      for(const b of slotsA.concat(slotsB))if(D(c,b)<2)ok=false;
+      if(ok){resNodes.push(c);type[c]='RES';got++;}
+    }
+  }
+  const m0={N,nodes,adj,edges,dist,D,type,slotsA,slotsB,resNodes,side,
+            params:Object.assign({},BASE_P,{POP:P.popCap,MAXTURN:P.turns})};
+  addTerrain(m0,terrOpt||TERRAIN_DEFAULT);
+  // 지형 비용 기준 최단거리
+  const cd=new Int32Array(N*N).fill(-1);
+  for(let s0=0;s0<N;s0++){
+    if(m0.nodeCost(s0)===0)continue;
+    const d=cd.subarray(s0*N,s0*N+N); d[s0]=0;
+    const heap=[[0,s0]];
+    const push=(k,v)=>{heap.push([k,v]);let i2=heap.length-1;
+      while(i2>0){const p2=(i2-1)>>1;if(heap[p2][0]<=heap[i2][0])break;
+        const t2=heap[p2];heap[p2]=heap[i2];heap[i2]=t2;i2=p2;}};
+    const pop=()=>{const top=heap[0],last=heap.pop();
+      if(heap.length){heap[0]=last;let i2=0;
+        for(;;){const l=2*i2+1,r=l+1;let m2=i2;
+          if(l<heap.length&&heap[l][0]<heap[m2][0])m2=l;
+          if(r<heap.length&&heap[r][0]<heap[m2][0])m2=r;
+          if(m2===i2)break;const t2=heap[m2];heap[m2]=heap[i2];heap[i2]=t2;i2=m2;}}
+      return top;};
+    while(heap.length){
+      const it=pop(), du=it[0], u=it[1];
+      if(du>d[u])continue;
+      for(const v of adj[u]){const c=m0.cost(u,v); if(c<=0)continue;
+        const nd=du+c; if(d[v]<0||nd<d[v]){d[v]=nd;push(nd,v);}}
+    }
+  }
+  m0.cdist=cd; m0.CD=(a,b)=>cd[a*N+b];
+  return m0;
+}
+// ── 공정성 검사: 대칭 대신 균형을 본다 ────────────────────
+function fairness(m){
+  const N=m.N, out={ok:false,err:0,detail:{}};
+  const cnt=[0,0];for(let i=0;i<N;i++)if(m.side[i]>=0)cnt[m.side[i]]++;
+  const res=[0,0];for(const r of m.resNodes)if(m.side[r]>=0)res[m.side[r]]++;
+  const mt=[0,0],pass=[0,0];
+  for(let i=0;i<N;i++){ if(m.side[i]<0)continue;
+    if(m.terrain[i]==='MT')mt[m.side[i]]++; if(m.nodeCost(i)>0)pass[m.side[i]]++; }
+  // 슬롯의 깊이 분포
+  const dep=t=>{const S=t?m.slotsB:m.slotsA;
+    return S.map(b=>{let x=99;for(let j=0;j<N;j++)if(m.side[j]===1-t){const d=m.D(b,j);if(d>=0&&d<x)x=d;}return x;})
+            .sort((a,b)=>a-b);};
+  const dA=dep(0), dB=dep(1);
+  let depErr=0;for(let i=0;i<8;i++)depErr+=Math.abs(dA[i]-dB[i]);
+  // 통행 가능한 영역이 하나로 이어져 있는가
+  let st=-1;for(let i=0;i<N;i++)if(m.nodeCost(i)>0){st=i;break;}
+  const seen=new Uint8Array(N);const q=[st];seen[st]=1;let reach=1;
+  while(q.length){const u=q.pop();for(const v of m.adj[u])if(!seen[v]&&m.cost(u,v)>0){seen[v]=1;reach++;q.push(v);}}
+  let totPass=0;for(let i=0;i<N;i++)if(m.nodeCost(i)>0)totPass++;
+  const connected=(reach===totPass);
+  // 양 진영 슬롯이 서로 닿는가
+  let cross=99;
+  for(const a of m.slotsA)for(const b of m.slotsB){const d=m.CD(a,b);if(d>=0&&d<cross)cross=d;}
+  out.detail={nodes:cnt,res,mt,depErr,cross,connected};
+  out.err = Math.abs(cnt[0]-cnt[1])/N*40 + Math.abs(res[0]-res[1])*3
+          + Math.abs(mt[0]-mt[1])*2.5 + depErr*0.8 + (connected?0:100)
+          + (cross<3||cross>90?100:0);
+  out.ok = connected && Math.abs(res[0]-res[1])<=1 && depErr<=6 && Math.abs(mt[0]-mt[1])<=2
+           && Math.abs(cnt[0]-cnt[1])<=N*0.10 && cross>=3 && cross<90;
+  return out;
+}
+function nextHopHop(map,from,to){
+  if(from===to)return from;
+  const d=map.D(from,to); if(d<0)return from;
+  const T=map.nodes[to]; let best=-1,bg=0;
+  for(const v of map.adj[from]){
+    if(map.D(v,to)!==d-1)continue;
+    const nv=map.nodes[v], g=(nv.x-T.x)*(nv.x-T.x)+(nv.y-T.y)*(nv.y-T.y);
+    if(best<0||g<bg-1e-12){best=v;bg=g;}
+  }
+  return best<0?from:best;
+}
+function nextHop(map,from,to){
+  if(from===to)return from;
+  const d=map.CD(from,to); if(d<0)return from;
+  let best=-1,bg=0;
+  // 지형 비용이 가장 많이 줄어드는 이웃으로 한 칸. 산과 다리 없는 강은 비용 0으로 걸러진다
+  // 동점은 목표까지의 직선거리로 가른다. 노드 번호로 가르면 진영에 따라 경로가 치우친다
+  const T=map.nodes[to];
+  for(const v of map.adj[from]){
+    const c=map.cost(from,v); if(c<=0)continue;
+    const dv=map.CD(v,to); if(dv<0)continue;
+    if(dv+c!==d)continue;
+    const nv=map.nodes[v], g=(nv.x-T.x)*(nv.x-T.x)+(nv.y-T.y)*(nv.y-T.y);
+    if(best<0||g<bg-1e-12){best=v;bg=g;}
+  }
+  return best<0?from:best;
+}
+
+/* ═══════════════ 2. 심판 ═══════════════ */
+class Game{
+  constructor(map,botDefs,opt={}){
+    this.map=map; this.P=Object.assign({},map.params,opt.params||{});
+    this.N=map.N; this.turn=0; this.over=false; this.result=null;
+    this.frames=[]; this.events=[]; this.towerSeq=1; this.packetSeq=1; this.icount=[0,0];
+    this.teams=[0,1].map(t=>({
+      t, gold:this.P.GOLD0, nextUnit:1, timeouts:0,
+      slots:(t===0?map.slotsA:map.slotsB).slice(), bases:[], known:new Set(),
+      units:[], towers:[], taps:[], packets:[], invalid:[], intercepts:[], tapLost:[], decoyDown:[], mines:[], mineEv:[], captured:[], recodeN:0, seenTer:new Uint8Array(map.N)
+    }));
+    this.resOwner=new Int8Array(this.N).fill(-1);
+    this.botDefs=botDefs; this.bots=[null,null]; this.err=[null,null];
+    this.botFactory=opt.botFactory||null;   // 격리 실행기: (src, team, game) → 봇 대리 객체. 없으면 같은 실행 환경에서 돌린다
+    this.oracle=opt.oracle||[false,false];   // 측정 전용: 이 좌석에 상대 본진의 현재 위치를 알려준다 (정보 천장 측정)
+    this.guesses=[null,null];
+    this._init();
+  }
+  ctxFor(t){
+    const map=this.map,self=this;
+    // 난수 상태는 팀마다 경기 내내 이어진다. ctx는 매 턴 새로 만들어지므로,
+    // 여기서 상태를 새로 잡으면 봇이 turn()에서 뽑는 난수가 매 턴 똑같아진다
+    this._rs=this._rs||[];
+    if(this._rs[t]==null) this._rs[t]=(map.seed*7919+t*104729+13)>>>0;
+    const rand=()=>{self._rs[t]=(self._rs[t]+0x6D2B79F5)>>>0;const rs=self._rs[t];let x=Math.imul(rs^rs>>>15,1|rs);
+      x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};
+    // 노드 종류는 팀마다 다르게 준다. 적 거점 슬롯을 BASE로 표시하면
+    // 슬롯을 감춘 의미가 사라진다 — 한 줄이면 전부 복원된다
+    if(!this._typeFor) this._typeFor=[null,null];
+    if(!this._typeFor[t]){
+      const mine=new Set(this.teams[t].slots);
+      this._typeFor[t]=Object.freeze(map.type.map((v,i)=>(v==='BASE'&&!mine.has(i))?'PLAIN':v));
+    }
+    // 지도 안개: 본 적 없는 노드는 좌표도 간선도 거리도 주지 않는다.
+    // 모르는 곳은 '멀다'로 돌려주어 봇의 비교가 깨지지 않게 한다
+    let nodes=map.nodes, adj=map.adj, dist=(a,b)=>map.D(a,b), step=(a,b)=>nextHopHop(map,a,b);
+    if(this.P.FOG_MAP){
+      const seen=this.teams[t].seenTer;
+      const ok=i=>i>=0&&i<map.N&&!!seen[i];
+      // 못 본 곳은 '가운데'가 아니라 '모름'이다. 거짓 좌표를 주면 봇이 그 위에서 계산한다
+      nodes=map.nodes.map((v,i)=>ok(i)?v:null);
+      // 서 있는 자리에서 뻗은 길은 보인다 — 그 끝에 무엇이 있는지만 모른다.
+      // 이걸 막으면 봇이 개척선 자체를 찾을 수 없다
+      adj=map.adj.map((v,i)=>ok(i)?v.slice():null);
+      // 본 노드들만으로 이루어진 부분 그래프에서 거리를 잰다
+      const bfs=(src)=>{ const d=new Int16Array(map.N).fill(-1); if(!ok(src))return d;
+        d[src]=0; const q=[src];
+        for(let h=0;h<q.length;h++){const u=q[h];
+          for(const v of map.adj[u]) if(ok(v)&&d[v]<0){d[v]=d[u]+1;q.push(v);} }
+        return d; };
+      const cache=new Map();
+      const DD=(a)=>{ let r=cache.get(a); if(!r){r=bfs(a);cache.set(a,r);} return r; };
+      // 모르는 곳까지의 거리는 -1(모름)이다. 999(멀다)로 주면 봇이 미탐색지를 영영 안 간다
+      dist=(a,b)=>{ if(a===b)return 0; if(!ok(a)||!ok(b))return -1; const d=DD(a)[b]; return d<0?-1:d; };
+      step=(a,b)=>{ if(a===b||!ok(a)||!ok(b))return a;
+        const db=DD(b); if(db[a]<0)return nextHopHop(map,a,b);
+        let best=a,bd=db[a];
+        for(const v of map.adj[a]) if(ok(v)&&db[v]>=0&&db[v]<bd){bd=db[v];best=v;}
+        return best; };
+    }
+    // 봇에게는 엔진 내부 객체가 아니라 사본을 준다. 봇이 규칙 수치나 지도를 고쳐 쓰면 엔진이 그대로 따르게 된다
+    if(!this._Pview){ const fz=o=>{ if(o&&typeof o==='object'){ for(const k of Object.keys(o))fz(o[k]); Object.freeze(o);} return o; };
+      this._Pview=fz(JSON.parse(JSON.stringify(this.P))); }
+    nodes=nodes.map(v=>v?{...v}:v); if(adj===map.adj) adj=map.adj.map(v=>v.slice());
+    return {team:t,N:map.N,nodes,adj,type:this._typeFor[t],rand,
+      P:this._Pview,
+      mySlots:this.teams[t].slots.slice(),
+      oracleHQ:this.oracle[t]?this.hqNode(1-t):null,
+      // 적 거점 후보는 알려주지 않는다. 찾아내는 것이 이 게임의 과제다
+      enemySlots:[],
+      myBases:this.teams[t].bases.map(b=>b.node),
+      // 적 거점은 "정찰로 확인한 것"만 준다. 실제 목록을 주면 안개가 무의미해진다
+      enemyBases:Array.from(this.teams[t].known),
+      // 지형은 정찰해야 알 수 있다. 거리·경로는 지형을 모르는 홉 기준으로 준다
+      dist,step,
+      cost:(kind)=>self.P[kind].cost};
+  }
+  _init(){
+    for(const t of [0,1]){
+      const T=this.teams[t];
+      const build=(nodes,hqNode)=>{
+        T.bases=nodes.map(n=>({node:n,hp:this.P.BASEHP,maxHp:this.P.BASEHP,level:0,hq:false}));
+        const b=T.bases.find(x=>x.node===hqNode)||T.bases[0]; b.hq=true;
+      };
+      const fallback=()=>build(T.slots.slice(0,this.P.BASES_N||4),T.slots[1]);
+      try{
+        this.bots[t]=this.botFactory?this.botFactory(this.botDefs[t].src,t,this):(new Function('"use strict";'+this.botDefs[t].src))();
+        const ctx=this.ctxFor(t);
+        let plan=null;
+        if(this.bots[t].setup) plan=this.bots[t].setup(ctx);
+        if(plan&&Array.isArray(plan.bases)){
+          const NB2=Math.min(this.P.BASES_N||4,T.slots.length);
+          const ok=[...new Set(plan.bases.filter(n=>T.slots.includes(n)))].slice(0,NB2);
+          // 봇이 요청한 수가 모자라면 남은 슬롯으로 채운다
+          if(ok.length<NB2) for(const n of T.slots){ if(ok.length>=NB2)break; if(!ok.includes(n))ok.push(n); }
+          if(ok.length===NB2) build(ok, T.slots.includes(plan.hq)&&ok.includes(plan.hq)?plan.hq:ok[1]);
+          else fallback();
+        }else{
+          // 옛 봇 호환: 앞 4개 슬롯에 짓고, hq()가 고른 곳을 본진으로 삼는다
+          fallback();
+          const ctx2=this.ctxFor(t);
+          const pick=this.bots[t].hq?this.bots[t].hq(ctx2):T.bases[0].node;
+          for(const b of T.bases)b.hq=false;
+          (T.bases.find(x=>x.node===pick)||T.bases[0]).hq=true;
+        }
+      }catch(e){this.err[t]=String(e&&e.message||e);if(!T.bases.length)fallback();}
+    }
+    // 거점 암호책. 부호는 처음 쓰는 낱말에 그때 뽑는다
+    this._crs=(this.map.seed*2654435761+97)>>>0;
+    for(const t of [0,1]){ this.teams[t].subm=new Map();   // 제출한 적 거점 암호책 해독: 거점 노드 → Map(부호 → 낱말)
+      for(const b of this.teams[t].bases){ b.book=new Map(); b.bookUsed=new Set(); } }
+    this.snapshot();
+  }
+  crand(){ this._crs=(this._crs+0x6D2B79F5)>>>0; const r=this._crs; let x=Math.imul(r^r>>>15,1|r);
+    x=x+Math.imul(x^x>>>7,61|x)^x; return((x^x>>>14)>>>0)/4294967296; }
+  // t팀이 제출한 해독 중 적 거점 node의 지금 암호책과 맞는 수 − 틀린 수 (0 아래로 내려가지 않는다). 측정 전용 오라클은 늘 다 안다
+  codeMatch(t,node){ const b=this.teams[1-t].bases.find(x=>x.node===node); if(!b||!b.book)return 0;
+    if(this.oracle[t]) return this.P.ORACLE_K!=null?this.P.ORACLE_K:this.P.KEY_NEED;   // ORACLE_K: 측정 전용, 오라클이 아는 낱말 수
+    const g=this.teams[t].subm.get(node); if(!g)return 0;
+    const score=bk=>{ let k=0; for(const [cw,word] of g){ if(bk.get(word)===cw)k++; else k--; } return k; };
+    let k=score(b.book); if(b.oldBook&&this.turn<b.graceUntil) k=Math.max(k,score(b.oldBook)); return Math.max(0,k); }
+  // 암호책: 낱말 → 두 글자 부호. 처음 쓰는 낱말에 그때 부호를 뽑는다(거점 안에서 겹치지 않게)
+  cwAL(){ return 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&*+-=?@'; }
+  // 거점 포탑이 공격 팀 a를 쏘는 화력: 단계 화력 × (1 − 그 팀이 해독한 낱말/8)
+  turretF(b,a){ const F=this.P.TURRET_F0+this.P.TURRET_STEP*(b.level||0); const L=this.P.TURRET_K||this.P.KEY_NEED||8; return F*Math.max(0,1-this.codeMatch(a,b.node)/L); }
+  // 공성 배율: 포탑을 끈 뒤(TURRET_K) 한 낱말 더 알 때마다 +SIEGE_BONUS, SIEGE_KMAX낱말까지
+  siegeMult(b,a){ const K=this.P.TURRET_K||8; if(!this.P.SIEGE_BONUS) return 1; const k=Math.min(this.codeMatch(a,b.node),this.P.SIEGE_KMAX||K); return 1+this.P.SIEGE_BONUS*Math.max(0,k-K); }
+  codeword(b,word){ let w=b.book.get(word); if(w)return w; const A=this.cwAL();
+    do{ w=A[Math.floor(this.crand()*A.length)]+A[Math.floor(this.crand()*A.length)]; }while(b.bookUsed.has(w));
+    b.book.set(word,w); b.bookUsed.add(w); return w; }
+  filler(b){ const A=this.cwAL(); let w; do{ w=A[Math.floor(this.crand()*A.length)]+A[Math.floor(this.crand()*A.length)]; }while(b.bookUsed.has(w)); return w; }
+  // 평문 틀 (공개): 명령어 + 값들 + 발신 거점 코드 한 자리(자리 번호, 글자 번호). 숫자는 '#n', 유닛 종류는 S·I·D·W
+  // 모든 명령이 코드 한 자리를 싣는다. 생산을 위장 거점에 맡겨도 본진이 보내는 명령에는 본진 코드가 실린다 (80장)
+  plainWords(cmd){ const T=t=>({SCOUT:'S',INF:'I',DRONE:'D',SWEEPER:'W'})[t]||'?';
+    if(cmd.c==='MOVE') return ['MV','#'+cmd.unit,'#'+cmd.to];
+    if(cmd.c==='TOWER') return ['TW','#'+cmd.unit,null];
+    if(cmd.c==='MINE') return ['MN','#'+cmd.node,null];
+    if(cmd.c==='RECODE') return ['RC','#'+cmd.base,null];
+    if(cmd.c==='BURN') return ['BN','#'+cmd.tower,null];
+    if(cmd.c==='UPGRADE') return ['UP','#'+cmd.base,null];
+    if(cmd.c==='BUILD') return ['BD','#'+cmd.base,T(cmd.type)];
+    return [cmd.c,null,null]; }
+  // 틀: [명령어, 값, 값(없으면 허수)] — 세 부호
+  // 지휘 인증(AUTH_ON): 위장 거점이 보내는 명령에는 본진 암호책으로 적은 명령어 부호가 넷째 부호로 붙는다. 위장 거점은 본진의 명령을 중계할 뿐이다
+  encipher(cmd,b){ const w=this.plainWords(cmd).map(w=>w==null?this.filler(b):this.codeword(b,w));
+    if(this.P.AUTH_ON&&!b.hq){ const T=this.teams.find(t=>t.bases.includes(b)); const h=T&&T.bases.find(x=>x.hq&&x.hp>0); if(h&&h.book){ const pw=this.plainWords(cmd); w.push(this.codeword(h,pw[0])); if((this.P.AUTH_N||1)>=2) w.push(pw[1]!=null?this.codeword(h,pw[1]):this.filler(h)); } }
+    return w; }
+  hqNode(t){const b=this.teams[t].bases.find(b=>b.hq);return b?b.node:-1;}
+  /* ── 통신 구조 ── */
+  commStructs(t){
+    const T=this.teams[t],out=[];
+    for(const b of T.bases)if(b.hp>0)
+      out.push({kind:'base',id:'B'+b.node,node:b.node,r:this.P.A1,hq:b.hq});
+    for(const w of T.towers){
+      out.push({kind:'tower',id:w.id,node:w.node,r:this.P.A2,tw:w}); }
+    return out;
+  }
+  commGraph(t){
+    const S=this.commStructs(t),n=S.length,adj=Array.from({length:n},()=>[]);
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const d=this.map.D(S[i].node,S[j].node);
+      if(d>=0&&d<=this.P.A3){adj[i].push(j);adj[j].push(i);}
+    }
+    const conn=new Array(n).fill(false),q=[];
+    S.forEach((s,i)=>{if(s.kind==='base'){conn[i]=true;q.push(i);}});
+    while(q.length){const u=q.pop();for(const v of adj[u])if(!conn[v]){conn[v]=true;q.push(v);}}
+    const cov=new Uint8Array(this.N);
+    S.forEach((s,i)=>{if(!conn[i])return;
+      for(let x=0;x<this.N;x++){const d=this.map.D(s.node,x);if(d>=0&&d<=s.r)cov[x]=1;}});
+    // 중계선은 점선이 아니라 실선이다. 이어진 두 구조물 사이의 경로도 전파가 닿는다.
+    // 반경을 줄이면 넓이는 좁아지되 선은 끊기지 않게 하려는 규칙이다
+    // 선 위의 칸은 양 끝 구조물이 함께 덮는다 — 전파권으로 치는 칸이면 명령도 배달돼야 한다 (69장)
+    const link=S.map(()=>new Set());
+    if(this.P.LINK_COV){
+      for(let i=0;i<n;i++){
+        if(!conn[i])continue;
+        for(const j of adj[i]){
+          if(j<i||!conn[j])continue;
+          let cur=S[i].node; const to=S[j].node; let g=0;
+          cov[cur]=1;
+          while(cur!==to&&g++<40){ const nx=nextHopHop(this.map,cur,to); if(nx===cur)break; cur=nx; cov[cur]=1; link[i].add(cur); link[j].add(cur); }
+        }
+      }
+    }
+    return {S,adj,conn,cov,link};
+  }
+  /* ── 명령 검증·수집 ── */
+  collect(t,cmds){
+    const T=this.teams[t],out={packet:new Map(),strat:[]};
+    if(!Array.isArray(cmds))return out;
+    for(const c of cmds){
+      if(!c||typeof c!=='object'){T.invalid.push('malformed');continue;}
+      const sender=T.bases.find(b=>b.node===c.from&&b.hp>0);
+      if(!sender){T.invalid.push(c.c+' bad sender');continue;}
+      let recv=null;
+      if(c.c==='TAP'){ if(!(c.node>=0&&c.node<this.N)){T.invalid.push('TAP bad node');continue;} recv='TAP@'+c.node; }
+      else if(c.c==='BURN'){ if(!this.P.BURN_ON){T.invalid.push('BURN off');continue;} const w=T.towers.find(w=>w.node===c.tower); if(!w){T.invalid.push('BURN no tower');continue;} recv='X'+w.node; }
+      else if(c.c==='KEY'){ if(!(c.base>=0&&c.base<this.N)||!c.pairs||typeof c.pairs!=='object'){T.invalid.push('KEY bad');continue;} recv='KEY@'+c.base; }
+      else if(c.c==='MOVE'||c.c==='TOWER'){
+        const u=T.units.find(u=>u.id===c.unit);
+        if(!u){T.invalid.push(c.c+' no unit');continue;}
+        if(c.c==='MOVE'&&!(c.to>=0&&c.to<this.N)){T.invalid.push('MOVE bad node');continue;}
+        recv='U'+u.id;
+      }else if(c.c==='BUILD'){
+        const b=T.bases.find(b=>b.node===c.base&&b.hp>0);
+        if(!b){T.invalid.push('BUILD no base');continue;}
+        if(c.type!=='SCOUT'&&c.type!=='INF'&&c.type!=='DRONE'&&!(c.type==='SWEEPER'&&this.P.SWEEP_ON)){T.invalid.push('BUILD bad type');continue;}
+        // 돈을 내는 거점(base)과 유닛이 나오는 거점(at)은 다를 수 있다
+        if(c.at!=null&&!T.bases.some(x=>x.node===c.at&&x.hp>0)){T.invalid.push('BUILD bad at');continue;}
+        // 명령은 유닛이 나올 거점으로 간다. 멀리서 뽑을수록 명령이 중계망을 길게 지나
+        // 도청당할 위험이 커진다. 숨기는 값과 들키는 값이 여기서 맞부딪힌다
+        recv='B'+(c.at!=null?c.at:b.node);
+      }else if(c.c==='UPGRADE'){
+        const b=T.bases.find(b=>b.node===c.base&&b.hp>0);
+        if(!b){T.invalid.push('UPGRADE no base');continue;}
+        if((b.level||0)>=this.P.UP_MAX){T.invalid.push('UPGRADE max');continue;}
+        if(T.packets.some(p=>p.cmd.c==='UPGRADE'&&p.cmd.base===b.node)){T.invalid.push('UPGRADE busy');continue;}
+        recv='G'+b.node;
+      }else if(c.c==='RECODE'){
+        const b=T.bases.find(b=>b.node===c.base&&b.hp>0);
+        if(!b){T.invalid.push('RECODE no base');continue;}
+        if(T.recodeN>=this.P.RECODE_MAX){T.invalid.push('RECODE limit');continue;}
+        // 명령은 코드를 바꿀 거점으로 간다. 가는 길에 들리면 '어느 거점이 코드를 바꾸는가'가 샌다
+        recv='R'+b.node;
+      }else if(c.c==='MINE'){
+        if(!this.P.MINE_ON){T.invalid.push('MINE off');continue;}
+        if(!(c.node>=0&&c.node<this.N)){T.invalid.push('MINE bad node');continue;}
+        if(this.map.type[c.node]==='BASE'){T.invalid.push('MINE base @'+c.node);continue;}
+        // 지뢰는 칸으로 배달된다. 그 칸을 덮는 내 구조물에 닿아야 깔린다
+        recv='M'+c.node;
+      }else{T.invalid.push('unknown '+c.c);continue;}
+      out.packet.set(recv,{cmd:c,sender});
+    }
+    return out;
+  }
+  /* ── 패킷 ── */
+  makePackets(t,map){
+    const T=this.teams[t];
+    const said={};   // 위장 거점이 이번 턴 보낸 명령 수 (통신망을 타지 않는 도청기 설치·해독 제출은 세지 않는다)
+    for(const [recv,{cmd,sender}] of map){
+      if(this.P.DECOY_CAP&&!sender.hq&&cmd.c!=='TAP'&&cmd.c!=='KEY'){ said[sender.node]=(said[sender.node]||0)+1; if(said[sender.node]>this.P.DECOY_CAP){T.invalid.push(cmd.c+' decoy cap');continue;} }
+      let pre=0;
+      if(cmd.c==='BUILD')pre=this.P[cmd.type].cost;
+      else if(cmd.c==='TOWER')pre=this.P.TOWER_COST;
+      else if(cmd.c==='RECODE'){ if(T.recodeN>=this.P.RECODE_MAX){T.invalid.push('RECODE limit');continue;}
+        pre=this.P.RECODE_COST+this.P.RECODE_STEP*T.recodeN; }
+      else if(cmd.c==='MINE')pre=this.P.MINE_COST;
+      else if(cmd.c==='UPGRADE'){ const b=T.bases.find(b=>b.node===cmd.base); const L=(b.level||0)+1; pre=this.P.UP_COST*(this.P.UP_QUAD?L*L:L); }
+      else if(cmd.c==='TAP')pre=T.taps.some(q=>q.off&&q.root===cmd.node)?this.P.TAP_REARM:this.P.TAP_COST;
+      if(pre>T.gold){T.invalid.push(cmd.c+' gold');continue;}
+      T.gold-=pre;
+      if(cmd.c==='RECODE')T.recodeN++;   // 보낸 순간 한 번을 쓴 것으로 친다. 배달에 실패하면 돌려받는다
+      T.packets.push({id:this.packetSeq++,cmd,recv,paid:pre,node:sender.node,origin:sender.node,
+        ready:this.turn+(sender.hq?0:this.P.DECOY_DELAY),
+        issued:this.turn,path:[]});
+    }
+  }
+  recvNode(t,p){
+    const T=this.teams[t];
+    // 도청기 삽입은 받는 유닛이 없다. 보낸 거점에서 바로 실행된다(예전에는 첫 거점으로 보내져 다른 섬의 거점이면 만료됐다 — 69장)
+    if(p.recv.slice(0,4)==='TAP@'||p.recv.slice(0,4)==='KEY@'){const b=T.bases.find(b=>b.hp>0&&b.node===p.origin)||T.bases.find(b=>b.hp>0);return b?b.node:-1;}
+    if(p.recv[0]==='U'){const u=T.units.find(u=>u.id===+p.recv.slice(1));return u?u.node:-1;}
+    if(p.recv[0]==='M')return +p.recv.slice(1);
+    if(p.recv[0]==='X'){ const w=T.towers.find(w=>w.node===+p.recv.slice(1)); return w?w.node:-1; }
+    const b=T.bases.find(b=>b.node===+p.recv.slice(1));return b&&b.hp>0?b.node:-1;
+  }
+  moveePackets(){
+    const G=[this.commGraph(0),this.commGraph(1)];
+    const delivered=[[],[]],visited=[new Map(),new Map()];
+    for(const t of [0,1]){
+      const T=this.teams[t],g=G[t];
+      const byNode=new Map();g.S.forEach((s,i)=>{if(g.conn[i])byNode.set(s.node,i);});
+      const keep=[];
+      for(const p of T.packets){
+        if(this.turn-p.ready>this.P.TTL){T.invalid.push(p.cmd.c+' expired'); if(p.cmd.c==='RECODE')T.recodeN--; continue;}
+        const rn=this.recvNode(t,p);
+        if(rn<0){ if(p.cmd.c==='RECODE')T.recodeN--; continue;}
+        if(this.turn<p.ready){keep.push(p);continue;}
+        // 도청기 삽입·해독 제출은 통신망을 타지 않는다. 보낸 거점에서 바로 실행되고, 들리지도 않는다
+        if(p.recv.slice(0,4)==='TAP@'||p.recv.slice(0,4)==='KEY@'){delivered[t].push(p);continue;}
+        let ci=byNode.has(p.node)?byNode.get(p.node):-1;
+        if(ci<0)continue; // 구조물 소멸
+        const seen=[];
+        const covers=i=>{const s=g.S[i];const d=this.map.D(s.node,rn);return (d>=0&&d<=s.r)||g.link[i].has(rn);};
+        seen.push(g.S[ci].id);
+        if(covers(ci)){delivered[t].push(p);this.markSeen(visited[t],p,seen);continue;}
+        // BFS 목표까지 경로
+        let hops=0,done=false;
+        while(hops<this.P.A4){
+          const prev=new Map([[ci,-1]]),q=[ci];let goal=-1;
+          while(q.length){const u=q.shift();
+            if(u!==ci&&covers(u)){goal=u;break;}
+            for(const v of g.adj[u])if(g.conn[v]&&!prev.has(v)){prev.set(v,u);q.push(v);}}
+          if(goal<0)break;
+          let cur=goal,path=[];while(cur!==ci){path.push(cur);cur=prev.get(cur);}
+          path.reverse();
+          const nxt=path[0];
+          ci=nxt;p.node=g.S[ci].node;seen.push(g.S[ci].id);hops++;
+          if(covers(ci)){delivered[t].push(p);done=true;break;}
+        }
+        this.markSeen(visited[t],p,seen);
+        if(!done)keep.push(p);
+      }
+      T.packets=keep;
+    }
+    // 도청
+    for(const t of [0,1]){
+      const T=this.teams[t],E=this.teams[1-t],g=G[1-t];
+      const idx=new Map();g.S.forEach((s,i)=>idx.set(s.id,i));
+      for(const p of T.taps){
+        if(p.off)continue;
+        const listen=new Set([...p.inf.keys()].filter(id=>idx.has(id)));
+        if(!listen.size)continue;
+        for(const [pid,rec] of visited[1-t]){
+          if(rec.done)continue;
+          if(rec.seen.some(s=>listen.has(s))){
+            rec.done=true;
+            // 도청기는 자기 탑과 이웃 탑을 함께 듣는다. 패킷이 실제로 지나간 구조물을
+            // 기준으로 거리를 보고하면, 도청기 하나가 여러 개의 거리 고리를 준다
+            let heardAt=null;
+            for(const sid of rec.seen) if(listen.has(sid)){ heardAt=sid; break; }
+            // 도청이 잡아내는 것: 명령 내용과 "발신 거점까지 몇 칸인가".
+            // 도청기 위치는 내가 아니까, 거리 하나로 본진 후보를 걸러낼 수 있다
+            const hi=heardAt!=null?idx.get(heardAt):undefined;
+            if(hi===undefined)continue;
+            const tapNode=g.S[hi].node;
+            const dist=(this.P.TAP_DIST&&rec.origin!=null)?this.map.D(rec.origin,tapNode):null;
+            // 들리는 것은 발신 거점의 암호책으로 적힌 부호 다섯 개뿐이다. 명령 내용·방향·코드는 부호 속에 있다
+            const sb=rec.origin!=null?E.bases.find(b=>b.node===rec.origin):null;
+            if(!sb||!sb.book)continue;
+            if(!rec.words) rec.words=this.encipher(rec.cmd,sb);
+            T.intercepts.push({words:rec.words.slice(), at_node:tapNode, dist});
+            // 이동 명령 도청은 수가 많아 기록하지 않는다. 본진 단서가 되는 생산 명령만 남긴다
+            this.icount[t]=(this.icount[t]||0)+1;
+            if(rec.cmd.c==='BUILD')
+              this.log('intercept',TN(t)+'이 적 통신을 엿들었다 — <b>'+rec.words.join(' ')+'</b>');
+          }
+        }
+      }
+    }
+    // 노획 대비 기록: 중계탑은 자기를 지난 명령의 부호·평문 짝을 최근 CAPTURE_N건 기억한다
+    if(this.P.CAPTURE_N) for(const t of [0,1]){ const T=this.teams[t];
+      for(const [pid,rec] of visited[t]){ const tw=rec.seen.map(id=>T.towers.find(w=>w.id===id)).filter(Boolean); if(!tw.length) continue;
+        const sb=T.bases.find(b=>b.node===rec.origin); if(!sb||!sb.book) continue;
+        if(!rec.words) rec.words=this.encipher(rec.cmd,sb);
+        const plain=this.plainWords(rec.cmd,sb).filter(x=>x!=null), head=rec.words[0], head2=rec.words[1];
+        for(const w of tw){ w.log=w.log||[]; w.log.push({t:this.turn,plain,head,head2,o:rec.origin}); while(w.log.length>(this.P.CAPTURE_AGE?40:this.P.CAPTURE_N)) w.log.shift(); } } }
+    return {G,delivered};
+  }
+  markSeen(m,p,seen){m.set(p.id,{seen,cmd:p.cmd,origin:p.origin,done:false,words:p.words||null});}
+  /* ── 실행 ── */
+  execute(t,list){
+    const T=this.teams[t],E=this.teams[1-t];
+    for(const p of list){
+      const c=p.cmd;
+      if(c.c==='MOVE'){const u=T.units.find(u=>u.id===c.unit);if(u&&!u.iso){u.order={k:'MOVE',to:c.to};u.act=null;}}
+      else if(c.c==='UPGRADE'){ const b=T.bases.find(b=>b.node===c.base&&b.hp>0);
+        if(!b||(b.level||0)>=this.P.UP_MAX){T.gold+=p.paid;T.invalid.push('UPGRADE fail');continue;}
+        b.level=(b.level||0)+1; b.maxHp+=this.P.HP_STEP; b.hp+=this.P.HP_STEP;
+        this.log('tech',TN(t)+'이 거점(노드 '+b.node+')을 <b>Lv.'+b.level+'로 강화</b>했다'); }
+      else if(c.c==='BURN'){ const i=T.towers.findIndex(w=>w.node===+p.recv.slice(1)); if(i<0)continue; const w=T.towers[i];
+        const j=E.taps.findIndex(q=>q.tower===w.id); if(j>=0){E.tapLost.push(w.id);E.taps.splice(j,1);}
+        T.towers.splice(i,1); this.log('struct',TN(t)+'이 중계탑 '+w.id+'을 <b>소각</b>했다 — 노획되지 않는다'); }
+      else if(c.c==='KEY'){ const m=new Map(); for(const [cw,w] of Object.entries(c.pairs).slice(0,200)) if(typeof w==='string') m.set(String(cw),w); T.subm.set(c.base,m); }
+      else if(c.c==='RECODE'){
+        const b=T.bases.find(b=>b.node===c.base&&b.hp>0);
+        if(!b){T.gold+=p.paid;T.recodeN--;T.invalid.push('RECODE gone');continue;}
+        // 배포 유예: 포탑은 RECODE_GRACE턴 동안 옛 암호책으로 판별한다 (옛 책에 맞춘 해독이 그동안 유효하다)
+        if(this.P.RECODE_GRACE){ b.oldBook=b.book; b.graceUntil=this.turn+this.P.RECODE_GRACE; }
+        b.book=new Map(); b.bookUsed=new Set(); b.bookT=this.turn;   // 암호책을 새로 뽑는다. 상대가 제출해 둔 해독은 모두 틀린 것이 된다. 상대에게 따로 알리지 않는다
+        // 이 거점을 감염시킨 상대 도청기는 떨어지지 않고 꺼진다
+        let off=0; for(const q of E.taps) if(!q.off&&q.inf&&q.inf.has('B'+b.node)){ q.off=true; off++; }
+        this.log('tech',TN(t)+'이 거점(노드 '+b.node+')의 <b>암호책을 교체했다</b>'+(off?' — 적 도청기 '+off+'개 꺼짐':'')+' ('+T.recodeN+'/'+this.P.RECODE_MAX+')');
+      }
+      else if(c.c==='MINE'){
+        const cov=this.commGraph(t).cov;
+        const bad=!cov[c.node]?'MINE no signal @':
+          this.teams[0].towers.concat(this.teams[1].towers).some(w=>w.node===c.node)?'MINE tower @':
+          T.mines.some(m=>m.node===c.node)?'MINE dup @':null;
+        if(bad){T.gold+=p.paid;T.invalid.push(bad+c.node);continue;}
+        T.mines.push({node:c.node,exp:this.turn+this.P.MINE_TTL});
+      }
+      else if(c.c==='BUILD'){
+        const b=T.bases.find(b=>b.node===c.base&&b.hp>0);
+        const pop=T.units.filter(u=>this.P.DRONE_POP||!FLY(u)).length;
+        if(c.type==='SWEEPER'&&T.units.filter(u=>u.type==='SWEEPER').length>=this.P.SWEEP_MAX){T.gold+=p.paid;T.invalid.push('BUILD sweeper max');continue;}
+        if(!b||(!FLY({type:c.type})&&pop>=this.P.POP)){T.gold+=p.paid;T.invalid.push(!b?'BUILD base gone':'BUILD pop full');continue;}
+        // 유닛은 지정한 거점에서 나온다. 돈을 낸 곳과 나오는 곳이 달라야 본진이 숨는다
+        const at=(c.at!=null?T.bases.find(x=>x.node===c.at&&x.hp>0):null)||b;
+        T.units.push({id:T.nextUnit++,type:c.type,hp:this.P[c.type].hp,node:at.node,order:{k:'HOLD'},iso:false,fresh:true});
+      }
+      else if(c.c==='TOWER'){
+        const u=T.units.find(u=>u.id===c.unit);
+        const occupied=this.teams[0].towers.concat(this.teams[1].towers).some(w=>w.node===u?.node);
+        const enemyHere=u&&E.units.some(e=>e.node===u.node);
+        if(!u||FLY(u)||this.map.type[u.node]==='BASE'||occupied||enemyHere){
+          T.gold+=p.paid;
+          T.invalid.push(!u?'TOWER no unit':FLY(u)?'TOWER drone':
+            this.map.type[u.node]==='BASE'?'TOWER base @'+u.node:
+            occupied?'TOWER occupied @'+u.node:'TOWER enemy @'+u.node);
+          continue;}
+        const nw={id:'T'+(this.towerSeq++),node:u.node,hp:this.P.TOWER_HP};
+        T.towers.push(nw);u.order={k:'HOLD'};
+        this.log('build',TN(t)+'이 중계탑 '+nw.id+' 건설 (노드 '+u.node+', 중계탑 '+T.towers.length+'기)');
+      }
+      else if(c.c==='TAP'&&T.taps.some(q=>q.off&&q.root===c.node)){
+        // 꺼진 도청기 다시 켜기. 이미 박혀 있으니 거리 제한이 없다
+        const q=T.taps.find(q=>q.off&&q.root===c.node); q.off=false;
+        this.log('tap',TN(t)+'이 노드 '+c.node+'의 <b>도청기를 다시 켰다</b>');
+      }
+      else if(c.c==='TAP'){
+        // 확산 도청: 적의 전파가 닿는 자리에 심는다. 무엇이 거기 있는지 몰라도 된다.
+        // 전파를 느끼는 것은 구조물을 보는 것보다 훨씬 먼저 일어난다
+          const eg=this.commGraph(1-t);
+          if(!eg.cov[c.node]){T.gold+=p.paid;T.invalid.push('TAP no signal @'+c.node);continue;}
+          const mine=this.commGraph(t).cov;
+          const near=T.units.some(u=>this.map.D(u.node,c.node)<=1)||!!mine[c.node];
+          if(!near){T.gold+=p.paid;T.invalid.push('TAP out of range @'+c.node);continue;}
+          // 그 자리를 덮고 있는 적 구조물 중 가장 가까운 것이 최초 감염지가 된다
+          let si=-1,sd=1e9;
+          for(let i=0;i<eg.S.length;i++){ if(!eg.conn[i])continue;
+            const d=this.map.D(eg.S[i].node,c.node);
+            if(d<0||d>eg.S[i].r)continue;
+            if(d<sd||(d===sd&&eg.S[i].node<(si<0?1e9:eg.S[si].node))){sd=d;si=i;} }
+          if(si<0){T.gold+=p.paid;T.invalid.push('TAP no signal @'+c.node);continue;}
+          const rootId=eg.S[si].id;
+          if(T.taps.some(q=>q.inf&&q.inf.has(rootId))){T.gold+=p.paid;T.invalid.push('TAP dup @'+c.node);continue;}
+          const inf=new Map([[rootId,{d:0,from:null}]]);
+          T.taps.push({tower:rootId,root:c.node,inf,born:this.turn});
+          this.log('tap',TN(t)+'이 노드 '+c.node+'의 적 전파에 <b>도청기 삽입</b>');
+      }
+    }
+  }
+  /* ── 턴 진행 ── */
+  step(){
+    if(this.over)return;
+    this.turn++;
+    const P=this.P;
+    // 기습 판정용: 지난 턴 끝의 시야와 유닛 위치를 고정해 둔다
+    this.preVis=[this.visibleSet(0,'unit'),this.visibleSet(1,'unit')];
+    for(const t of [0,1])for(const u of this.teams[t].units)u.pnode=u.node;
+    // 지난 턴에 생긴 사건을 이번 턴 관측으로 넘기고, 새 버퍼를 연다.
+    // (비우는 시점이 관측보다 앞서면 도청·위장 거점 파괴가 봇에게 전달되지 않는다)
+    for(const T of this.teams){
+      T.prev={intercepts:T.intercepts,decoyDown:T.decoyDown,tapLost:T.tapLost,invalid:T.invalid,mineEv:T.mineEv,captured:T.captured};
+      T.invalid=[];T.intercepts=[];T.tapLost=[];T.decoyDown=[];T.mineEv=[];T.captured=[];
+    }
+    // 1~2. 명령 수집
+    const cov0=this.commGraph(0).cov, cov1=this.commGraph(1).cov;
+    const covs=[cov0,cov1];
+    const collected=[];
+    for(const t of [0,1]){
+      let cmds=[];
+      if(this.bots[t]&&!this.err[t]){
+        const obs=this.observe(t,covs[t]);
+        const t0=performance.now();
+        try{cmds=this.bots[t].turn(this.botFactory?obs:structuredClone(obs),this.ctxFor(t))||[];}
+        catch(e){this.err[t]='turn '+this.turn+': '+String(e&&e.message||e);}
+        const dt=performance.now()-t0;
+        if(dt>P.TURN_MS){this.teams[t].timeouts++;if(this.teams[t].timeouts>P.TIMEOUTS)this.err[t]='시간 초과 초과';}
+        if(this.bots[t].guess!=null)this.guesses[t]=this.bots[t].guess;
+      }
+      collected.push(this.collect(t,cmds));
+    }
+    for(const t of [0,1]){if(this.err[t]){this.finish(1-t,'봇 오류/실격');return;}}
+    for(const t of [0,1])this.makePackets(t,collected[t].packet);
+    // 4. 통신 + 도청
+    const {delivered}=this.moveePackets();
+    // 5. 실행
+    for(const t of [0,1])this.execute(t,delivered[t]);
+    // 6. 고립
+    const cc=this.refreshIso(true);
+    // 7. 이동
+    this.moveUnits(cc);
+    // 8. 전투
+    this.combat();
+    // 9. 구조물
+    this.structAttack();
+    // 9-1. 고립 재판정 — 이동과 구조물 파괴가 끝난 뒤의 자리로 다시 본다.
+    // 이것을 하지 않으면 전파권에 돌아온 유닛이 다음 턴 명령을 한 번 통째로 잃는다
+    this.refreshIso(false);
+    // 10. 점령
+    for(const n of this.map.resNodes){
+      const a=this.teams[0].units.some(u=>u.node===n&&!FLY(u)),
+            b=this.teams[1].units.some(u=>u.node===n&&!FLY(u));
+      if(a&&!b)this.resOwner[n]=0; else if(b&&!a)this.resOwner[n]=1;
+    }
+    // 11. 수입
+    for(const t of [0,1]){
+      let inc=P.INC;for(const n of this.map.resNodes)if(this.resOwner[n]===t)inc+=P.RESINC;
+      this.teams[t].gold+=inc;
+    }
+    // 11-1. 적 거점 발견 기록
+    for(const t of [0,1]){
+      const vis=this.visibleSet(t,'struct'), E=this.teams[1-t];
+      for(let i=0;i<this.N;i++) if(vis[i]) this.teams[t].seenTer[i]=1;
+      for(const b of E.bases) if(b.hp>0&&vis[b.node]&&!this.teams[t].known.has(b.node)){
+        this.teams[t].known.add(b.node);
+        this.log('scout',TN(t)+'이 적 거점 발견 — 노드 '+b.node+' (확인 '+this.teams[t].known.size+'/4)');
+      }
+    }
+    // 11-2. 확산: 감염된 구조물에서 이웃으로 한 홉씩, 심은 곳에서 TAP_DEPTH홉까지
+    for(const t of [0,1]){
+      const T=this.teams[t], g=this.commGraph(1-t);
+      const idx=new Map(); g.S.forEach((s,i)=>idx.set(s.id,i));
+      for(const q of T.taps){
+        if(!q.inf)continue;
+        // 사라진 구조물에 붙어 있던 감염은 함께 사라진다
+        for(const id of [...q.inf.keys()]) if(!idx.has(id)) q.inf.delete(id);
+        if(q.off||this.turn%this.P.SPREAD_TURNS!==0)continue;
+        const add=[];
+        for(const [id,v] of q.inf){
+          if(v.d>=this.P.TAP_DEPTH)continue;
+          const i=idx.get(id); if(i===undefined||!g.conn[i])continue;
+          for(const j of g.adj[i]){
+            if(!g.conn[j])continue;
+            const nid=g.S[j].id, nd=v.d+1;
+            const cur=q.inf.get(nid);
+            if(cur&&cur.d<=nd)continue;
+            add.push([nid,{d:nd,from:id}]);
+          }
+        }
+        for(const [id,v] of add) q.inf.set(id,v);
+      }
+      T.taps=T.taps.filter(q=>!q.inf||q.inf.size>0);
+    }
+    // 11-3. 지뢰 수명
+    for(const T of this.teams) T.mines=T.mines.filter(m=>m.exp>this.turn);
+    for(const u of this.teams[0].units)u.fresh=false;
+    for(const u of this.teams[1].units)u.fresh=false;
+    // 13. 승패
+    this.checkEnd();
+    this.snapshot();
+  }
+  dmgMult(u){
+    let m=1;
+    if(u.iso&&this.P.ISO_FREE)m*=(this.P.ISO_DMG||1); // 고립: 자유로운 대신 더 맞는다
+    return m;
+  }
+  refreshIso(supply){
+    const cc=[this.commGraph(0).cov,this.commGraph(1).cov];
+    if(!supply)for(const t of [0,1])this.teams[t].flush=null;   // 지난 턴에 들어온 보고는 만료
+    for(const t of [0,1]){
+      let newIso=0;
+      const keep=[];
+      for(const u of this.teams[t].units){
+        const wasIso=u.iso; u.iso=!cc[t][u.node];
+        if(u.iso&&!wasIso){ if(!this.P.ISO_FREE)u.order={k:'HOLD'}; newIso++; }
+        keep.push(u);
+      }
+      this.teams[t].units=keep;
+      if(newIso>=3)this.log('struct',TN(t)+' 유닛 <b>'+newIso+'기 고립</b> — 전파권 이탈, '+(this.P.ISO_FREE?'마지막 명령만 이행':'귀환 시작'));
+    }
+    // 관측 보류: 전파권 밖에서 본 것은 유닛이 들고 있다가 돌아와서 한꺼번에 푼다
+    if(!supply&&this.P.SCOUT_REPORT)for(const t of [0,1]){
+      const T=this.teams[t];
+      const isoV=this.visibleSet(t,'struct','iso');
+      let back=0, carried=0;
+      for(const u of T.units){
+        if(u.iso){
+          if(!u.bank)u.bank=new Set();
+          for(let i=0;i<this.N;i++) if(isoV[i]&&!u.bank.has(i)) u.bank.add(i);
+          carried+=u.bank.size;
+        } else if(u.bank&&u.bank.size){
+          if(!T.flush)T.flush=new Set();
+          for(const n of u.bank)T.flush.add(n);
+          back++; u.bank=null;
+        }
+      }
+      T.carried=carried;
+      if(back)this.log('scout',TN(t)+' 정찰 <b>'+back+'기 귀환</b> — 밖에서 본 '+(T.flush?T.flush.size:0)+'칸이 들어왔다');
+    }
+    return cc;
+  }
+  moveUnits(cc){
+    const blocked=new Set();
+    const enemyAt=t=>{const s=new Set();for(const u of this.teams[1-t].units)if(this.P[u.type].atk>0)s.add(u.node);return s;};  // 발을 묶는 것은 때릴 수 있는 적뿐이다. 무해한 유닛끼리는 서로 영원히 묶여 버린다
+    let en=[enemyAt(0),enemyAt(1)];
+    for(const t of [0,1])for(const u of this.teams[t].units)if(!FLY(u)&&en[t].has(u.node))blocked.add(t+'#'+u.id);
+    // 험지에 들어간 유닛은 그만큼 턴을 소모한다. wait가 남아 있으면 이번 턴은 못 움직인다
+    for(const t of [0,1])for(const u of this.teams[t].units) if(u.wait>0) u.wait--;
+    for(let k=1;k<=3;k++){
+      const moves=[];
+      for(const t of [0,1])for(const u of this.teams[t].units){
+        if(u.fresh||blocked.has(t+'#'+u.id))continue;
+        if(u.wait>0)continue;
+        if(this.P[u.type].speed<k)continue;
+        let target=-1;
+        const onMission=this.P.ISO_FREE&&u.order.k==='MOVE'&&u.order.to!==u.node;
+        // 공성 중인 지상 유닛은 고립되어도 자리를 지킨다 (SIEGE_HOLD). 그렇지 않으면 전파권 밖 거점은 들어갔다 나오기를 되풀이해 부술 수 없다
+        const sieging=this.P.SIEGE_HOLD&&!FLY(u)&&this.teams[1-t].bases.some(b=>b.hp>0&&b.node===u.node);
+        if(u.iso&&!onMission&&!sieging){
+          // 임무를 마쳤으면 스스로 전파권으로 돌아온다. 들고 있는 관측은 그때 풀린다
+          let best=-1,bd=1e9;
+          for(let x=0;x<this.N;x++)if(cc[t][x]){const d=this.map.CD(u.node,x);if(d>=0&&(d<bd||(d===bd&&x<best))){bd=d;best=x;}}
+          if(best>=0&&bd>0&&k===1)target=best;
+        }else if(u.order.k==='MOVE'&&u.order.to!==u.node)target=u.order.to;
+        if(target<0)continue;
+        let nx=nextHop(this.map,u.node,target);
+        // 정찰이 길을 연다: 공격 유닛은 팀이 한 번도 본 적 없는 땅으로 들어가지 못한다
+        if(this.P.EXPLORE&&this.P[u.type].atk>0&&nx!==u.node&&!this.teams[t].seenTer[nx]) nx=u.node;
+        if(nx!==u.node)moves.push({t,u,nx,c:this.map.cost(u.node,nx)});
+      }
+      for(const m of moves){m.u.node=m.nx; m.u.wait=Math.max(0,m.c-1);}
+      if(moves.length)this.mineCheck();
+      for(const t of [0,1])for(const u of this.teams[t].units)if(u.order.k==='MOVE'&&u.node===u.order.to)u.order={k:'HOLD'};
+      en=[enemyAt(0),enemyAt(1)];
+      for(const t of [0,1])for(const u of this.teams[t].units)if(!FLY(u)&&en[t].has(u.node))blocked.add(t+'#'+u.id);
+    }
+    // 움직이지 않은 턴에도 한 번 본다: 새로 깔린 지뢰 옆에 선 소해 드론, 막 도착한 조종 정찰병
+    this.mineCheck();
+  }
+  mineCheck(){
+    for(const t of [0,1]){
+      const T=this.teams[t],E=this.teams[1-t]; if(!T.mines.length)continue;
+      const keep=[];
+      for(const m of T.mines){
+        // 드론이 먼저 선 칸의 지뢰는 해체된다. 드론이 호위하면 길이 열린다
+        // 소해 드론이 선 칸과 그 옆 칸(SWEEP_R)의 지뢰를 해체한다. 조종하는 정찰병이 SWEEP_LINK칸 안에 있어야 한다
+        const sw=E.units.find(u=>u.type==='SWEEPER'&&this.map.D(u.node,m.node)>=0&&this.map.D(u.node,m.node)<=this.P.SWEEP_R
+          &&E.units.some(s=>s.type==='SCOUT'&&this.map.D(s.node,u.node)>=0&&this.map.D(s.node,u.node)<=this.P.SWEEP_LINK));
+        if(sw){
+          T.mineEv.push({node:m.node,k:'defused'}); E.mineEv.push({node:m.node,k:'defuse'});
+          this.log('mine',TN(1-t)+' 드론이 노드 '+m.node+'의 지뢰를 <b>해체</b>');
+          continue; }
+        const vic=E.units.filter(u=>u.node===m.node&&!FLY(u));
+        if(!vic.length){keep.push(m);continue;}
+        // HP 낮은 유닛부터 MINE_DMG씩, 총 MINE_CAP까지
+        vic.sort((a,b)=>a.hp-b.hp||a.id-b.id);
+        let dead=0, pool=this.P.MINE_CAP||1e9, hitN=0;
+        for(const u of vic){ if(pool<=0)break; const d=Math.min(this.P.MINE_DMG,pool); pool-=d; u.hp-=d; hitN++; if(u.hp<=1e-9)dead++; }
+        E.units=E.units.filter(u=>u.hp>1e-9);
+        T.mineEv.push({node:m.node,k:'hit',hit:hitN,dead}); E.mineEv.push({node:m.node,k:'hurt',hit:hitN,dead});
+        this.log('mine',TN(1-t)+' 유닛 '+hitN+'기가 노드 '+m.node+'에서 <b>지뢰</b>를 밟았다'+(dead?' — '+dead+'기 격파':''));
+      }
+      T.mines=keep;
+    }
+  }
+  combat(){
+    const byNode=new Map();
+    for(const t of [0,1])for(const u of this.teams[t].units){
+      if(!byNode.has(u.node))byNode.set(u.node,[[],[]]);
+      byNode.get(u.node)[t].push(u);
+    }
+    const dmg=new Map();
+    for(const [node,[A,B]] of byNode){
+      if(!A.length||!B.length)continue;
+      const sides=[A,B];
+      for(const t of [0,1]){
+        // 지휘가 끊긴 부대는 제 힘을 못 낸다
+        let pool=0;
+        for(const u of sides[t]){ if(this.P[u.type].atk<=0)continue;
+          pool += (u.iso&&this.P.ISO_FREE) ? (this.P.ISO_ATK==null?1:this.P.ISO_ATK) : 1; }
+        pool=Math.floor(pool);
+        const base=this.teams[t].bases.find(b=>b.node===node&&b.hp>0);
+        if(!pool)continue;
+        // 거점 포탑만 있는 경우 드론은 노리지 않는다
+        const onlyBase=!sides[t].some(u=>this.P[u.type].atk>0);
+        // 소해 드론은 같은 칸의 다른 아군이 모두 쓰러진 뒤에야 맞는다
+        const foes=sides[1-t].filter(u=>!(FLY(u)&&onlyBase))
+                     .slice().sort((a,b)=>(a.type==='SWEEPER')-(b.type==='SWEEPER')||a.hp-b.hp||a.id-b.id);
+        for(const f of foes){
+          if(pool<=0)break;
+          // 배율에 따라 같은 피해 풀을 더/덜 흡수한다 (실제 피해는 적용 단계에서 곱해진다)
+          const cur=dmg.get(f)||0, cap=f.hp/this.dmgMult(f);
+          const room=Math.max(0,cap-cur);
+          const give=Math.min(room,pool);
+          dmg.set(f,cur+give);pool-=give;
+        }
+      }
+    }
+    // 거점 포탑: 소유 팀 유닛 유무와 관계없이, 거점 칸의 적 지상 유닛을 HP 낮은 순으로 쏜다. 공격 팀이 그 거점 암호책을 푼 만큼 약해진다
+    if(this.P.TURRET_F0) for(const t of [0,1]) for(const b of this.teams[t].bases){ if(b.hp<=0) continue;
+      const foes=this.teams[1-t].units.filter(u=>u.node===b.node&&!FLY(u)).sort((a,c)=>a.hp-c.hp||a.id-c.id); if(!foes.length) continue;
+      let pool=this.turretF(b,1-t); for(const f of foes){ if(pool<=1e-9)break; const cur=dmg.get(f)||0, cap=f.hp/this.dmgMult(f); const give=Math.min(Math.max(0,cap-cur),pool); dmg.set(f,cur+give); pool-=give; } }
+    for(const t of [0,1]){
+      const before=this.teams[t].units.length;
+      this.teams[t].units=this.teams[t].units.filter(u=>{
+        // 배율대로 정확히 받는다. HP는 소수가 될 수 있고, 0 이하면 쓰러진다.
+        // (예전의 내림+이월 방식은 HP가 1 미만으로 남은 고립 유닛을 영원히 죽지 않게 만들었다 — 69장)
+        const raw=dmg.get(u)||0;
+        u.hp-=raw*this.dmgMult(u); return u.hp>1e-9;});
+      const lost=before-this.teams[t].units.length;
+      // 사소한 교전은 기록하지 않는다. 전체 병력의 1/4 이상이 한 번에 날아간 경우만 사건으로 본다
+      if(lost>=2&&before>0&&lost/before>=0.25)
+        this.log('kill',TN(t)+' 병력 <b>'+lost+'기 손실</b> (잔존 '+this.teams[t].units.length+'기)');
+    }
+  }
+  structAttack(){
+    for(const t of [0,1]){
+      const T=this.teams[t],E=this.teams[1-t];
+      const mine=new Set(T.units.map(u=>u.node));
+      const atk=new Map();
+      for(const u of E.units)if(this.P[u.type].atk>0&&!mine.has(u.node))atk.set(u.node,(atk.get(u.node)||0)+1);
+      for(const b of T.bases){
+        if(b.hp<=0)continue;
+        const d0=atk.get(b.node)||0;
+        // 회복: 칸에 적 전투 유닛이 없는 턴마다 REGEN
+        if(E.units.some(u=>u.node===b.node&&this.P[u.type].atk>0)) b.lastHit=this.turn;
+        const rd=this.P.REGEN_SCALE?Math.round((this.P.REGEN_DELAY||0)*this.N/100):(this.P.REGEN_DELAY||0);
+        if(!d0){ if(this.P.REGEN&&this.turn-(b.lastHit??-99)>rd) b.hp=Math.min(b.maxHp||this.P.BASEHP,b.hp+this.P.REGEN); continue; }
+        // 포탑이 있으면 보병 한 기당 1씩 깎는다. 포탑이 없는 옛 규칙에서는 코드를 모를수록 느리게 부순다
+        b.acc=(b.acc||0)+d0*this.siegeMult(b,1-t);
+        const d=Math.floor(b.acc+1e-9); b.acc-=d; if(!d)continue;
+        const prev=b.hp; b.hp-=d;
+        for(const mark of [0.5,0.25]){
+          const lim=(b.maxHp||this.P.BASEHP)*mark;
+          if(prev>lim&&b.hp<=lim&&b.hp>0)
+            this.log('wound',TN(t)+' 거점(노드 '+b.node+') HP <b>'+b.hp+'</b> — 공성 진행 중');
+        }
+        if(b.hp<=0){b.hp=0;
+          if(b.hq){this.finish(1-t,'본진 파괴');return;}
+          const bi=E.taps.findIndex(p=>p.tower==='B'+b.node);
+          if(bi>=0){E.tapLost.push('B'+b.node);E.taps.splice(bi,1);}
+          this.log('decoy',TN(t)+'의 <b>위장 거점</b>(노드 '+b.node+') 파괴 — 본진 아님');
+          this.teams[0].decoyDown.push(b.node);this.teams[1].decoyDown.push(b.node);
+          this.teams[1-t].known.add(b.node);
+        }
+      }
+      const gkeep=[];
+      const keep=[];
+      for(const w of T.towers){
+        const d=atk.get(w.node)||0;w.hp-=d;
+        if(w.hp>0)keep.push(w);
+        else{
+          this.log('struct',TN(t)+'의 중계탑 '+w.id+' <b>파괴</b> — 통신선 단절');
+          // 노획: 부순 팀이 그 탑의 최근 통신 평문과 중계된 턴을 얻는다. 부호와 발신 거점은 없다
+          if(this.P.CAPTURE_N&&w.log){ let rec=w.log.filter(x=>this.turn-x.t<=this.P.CAPTURE_T);
+            if(this.P.CAPTURE_AGE){ const keep=[], cnt={}; for(let i=rec.length-1;i>=0;i--){ const x=rec[i]; const b=T.bases.find(bb=>bb.node===x.o); const age=this.turn-((b&&b.bookT)||0);
+                const lim=this.P.CAPTURE_N+Math.floor(age/this.P.CAPTURE_AGE); cnt[x.o]=(cnt[x.o]||0)+1; if(cnt[x.o]<=lim) keep.unshift(x); } rec=keep; } if(rec.length){ E.captured.push({node:w.node,records:rec.map(x=>Object.assign({turn:x.t,plain:x.plain.slice()},this.P.CAPTURE_HEAD?Object.assign({head:x.head},this.P.CAPTURE_HEAD>=2?{head2:x.head2}:{}):{}))}); this.log('struct',TN(1-t)+'이 중계탑 '+w.id+'의 <b>통신 기록을 노획</b>했다'); } }
+          const i=E.taps.findIndex(p=>p.tower===w.id);
+          if(i>=0){E.tapLost.push(w.id);E.taps.splice(i,1);}
+          T.packets=T.packets.filter(p=>p.node!==w.node);
+        }
+      }
+      T.towers=keep;
+    }
+  }
+  checkEnd(){
+    if(this.over)return;
+    for(const t of [0,1]){const hq=this.teams[t].bases.find(b=>b.hq);if(hq&&hq.hp<=0)return this.finish(1-t,'본진 파괴');}
+    if(this.turn>=this.P.MAXTURN){
+      // 점수 = 본진 HP 비율 + 상대 본진 암호책 한 낱말당 JUDGE_K (JUDGE_KMAX낱말까지). 1e-9보다 큰 차이만 가른다
+      const sc=[0,1].map(t=>{ const b=this.teams[t].bases.find(b=>b.hq); const r=b?Math.max(0,b.hp)/((this.P.JUDGE_ABS?this.P.BASEHP:b.maxHp)||this.P.BASEHP):0; return r+(this.P.JUDGE_K||0)*Math.min(this.P.JUDGE_KMAX||10,this.codeMatch(t,this.hqNode(1-t))); });
+      const kj=[0,1].map(t=>Math.min(this.P.JUDGE_KMAX||10,this.codeMatch(t,this.hqNode(1-t))));
+      const eps=(this.P.JUDGE_EPS&&kj[0]===kj[1])?this.P.JUDGE_EPS:1e-9;   // 근소 차 기준은 해독한 낱말 수가 같을 때만 쓴다
+      if(Math.abs(sc[0]-sc[1])>eps)return this.finish(sc[0]>sc[1]?0:1,'제한 턴 · 판정 점수');
+      // 점수가 JUDGE_EPS 안으로 비기면 본진의 남은 HP(강화 포함)로 가른다
+      if(this.P.JUDGE_EPS&&kj[0]===kj[1]){ const h=[0,1].map(t=>{ const b=this.teams[t].bases.find(b=>b.hq); return b?Math.max(0,b.hp):0; }); if(Math.abs(h[0]-h[1])>1e-9) return this.finish(h[0]>h[1]?0:1,'제한 턴 · 본진 HP'); }
+      const a=[0,1].map(t=>this.teams[t].bases.filter(b=>b.hp>0).length);
+      if(a[0]!==a[1])return this.finish(a[0]>a[1]?0:1,'제한 턴 · 거점 수');
+      // 거점이 안 무너지는 규칙에서는 거점 수가 갈리지 않는다. 지도 장악으로 가른다
+      const hp=[0,1].map(t=>this.teams[t].bases.reduce((x,b)=>x+Math.max(0,b.hp),0));
+      if(hp[0]!==hp[1])return this.finish(hp[0]>hp[1]?0:1,'제한 턴 · 거점 총 HP');
+      const rs=[0,0];for(const n of this.map.resNodes){const o=this.resOwner[n];if(o>=0)rs[o]++;}
+      if(rs[0]!==rs[1])return this.finish(rs[0]>rs[1]?0:1,'제한 턴 · 자원지 점유');
+      const tw=[0,1].map(t=>this.teams[t].towers.length);
+      if(tw[0]!==tw[1])return this.finish(tw[0]>tw[1]?0:1,'제한 턴 · 중계망 규모');
+      return this.finish(-1,'제한 턴 · 무승부');
+    }
+  }
+  finish(winner,reason){this.over=true;this.result={winner,reason,turn:this.turn};
+    this.log('win',winner<0?'<b>무승부</b> — '+reason:'<b>'+TN(winner)+' 승리</b> — '+reason);
+    this.snapshot();}
+  log(kind,msg){this.events.push({t:this.turn,kind,msg});}
+  /* ── 관측 ── */
+  // kind='struct'면 드론 시야까지 더한다. 드론은 높이 날아 구조물은 보지만
+  // 유닛 단위 활동(어느 거점이 생산 중인지)은 보지 못한다.
+  visibleSet(t,kind,mode){
+    const v=new Uint8Array(this.N),T=this.teams[t];
+    const ter=this.map.terrain, LOS=this.P.LOS;
+    // 산은 시야를 가린다. 산 자체는 보이되 그 너머로는 뻗지 않는다
+    const mark=(n,r)=>{
+      v[n]=1; if(r<=0)return;
+      if(!LOS||!ter){for(let x=0;x<this.N;x++){const d=this.map.D(n,x);if(d>=0&&d<=r)v[x]=1;}return;}
+      const dd=new Int16Array(this.N).fill(-1); dd[n]=0; const q=[n];
+      for(let h=0;h<q.length;h++){
+        const u=q[h]; if(dd[u]>=r)continue;
+        if(u!==n&&ter[u]==='MT')continue;
+        for(const w of this.map.adj[u]) if(dd[w]<0){dd[w]=dd[u]+1;v[w]=1;q.push(w);}
+      }
+    };
+    for(const u of T.units){
+      if(FLY(u)&&kind!=='struct')continue;
+      if(mode==='drone'&&!FLY(u))continue;
+      // 전파권 밖에서 본 것은 지금 보이지 않는다. 들고 돌아와야 보인다
+      if(this.P.SCOUT_REPORT&&u.iso&&mode!=='iso')continue;
+      if(mode==='iso'&&!u.iso)continue;
+      let r=this.P[u.type].sight;
+      if(LOS&&ter&&ter[u.node]==='HILL')r+=this.P.HILL_SIGHT||0;   // 고지에서는 더 멀리 본다
+      mark(u.node,r);
+    }
+    if(mode==='iso'||mode==='drone')return v;
+    for(const b of T.bases)if(b.hp>0)mark(b.node,1);
+    // 이번 턴에 전파권으로 돌아온 유닛이 들고 온 관측
+    if(T.flush)for(const n of T.flush)v[n]=1;
+    return v;
+  }
+  observe(t,cov){
+    const T=this.teams[t],E=this.teams[1-t];
+    const vis=this.visibleSet(t,'unit'), vst=this.visibleSet(t,'struct');
+    const covArr=[];for(let i=0;i<this.N;i++)if(cov[i])covArr.push(i);
+    const visArr=[];for(let i=0;i<this.N;i++)if(vis[i])visArr.push(i);
+    const vstArr=[];for(let i=0;i<this.N;i++)if(vst[i])vstArr.push(i);
+    return {
+      turn:this.turn,team:t,gold:T.gold,
+      pop:T.units.filter(u=>this.P.DRONE_POP||!FLY(u)).length,
+      units:T.units.map(u=>({id:u.id,type:u.type,hp:u.hp,node:u.node,
+        order:u.order.k==='MOVE'?{k:'MOVE',to:u.order.to}:{k:'HOLD'},iso:u.iso,
+        carry:(u.bank?u.bank.size:0)})),
+      bases:T.bases.map(b=>({node:b.node,hp:b.hp,maxHp:b.maxHp,level:b.level||0,isHQ:b.hq,power:+(b.power||0).toFixed(2)})),
+      towers:T.towers.map(w=>({id:w.id,node:w.node,hp:w.hp})),
+      taps:T.taps.map(p=>({tower:p.tower,root:p.root,off:p.off?1:0,
+        inf:[...p.inf.entries()].map(([id,v])=>({id,d:v.d}))})),
+      packets:T.packets.map(p=>({cmd:p.cmd,node:p.node,ready:p.ready})),
+      enemyUnits:E.units.filter(u=>vis[u.node]).map(u=>({id:u.id,type:u.type,hp:u.hp,node:u.node})),
+      // 적 거점 HP는 HP_BAND단계로만 보인다 (3: 온전 3 · 손상 2 · 위험 1)
+      enemyBases:E.bases.filter(b=>b.hp>0&&vst[b.node]).map(b=>{ const K=this.P.HP_BAND; if(!K) return {node:b.node,hp:b.hp}; const f=b.hp/(b.maxHp||this.P.BASEHP); return {node:b.node,band:Math.max(1,Math.min(K,Math.ceil(f*K-1e-9)))}; }),
+      // 전파 탐지: 내 유닛과 구조물이 선 자리가 적 전파권 안인지 알려준다.
+      // 구조물 자체는 안 보이고 "여기는 누군가의 통신권"만 알 수 있다
+      sense:(()=>{const ec=this.commGraph(1-t).cov, out=[], seen2=new Set();
+        const add=n=>{if(seen2.has(n))return;seen2.add(n);out.push({node:n,emit:ec[n]?1:0});};
+        for(const u of T.units)add(u.node);
+        for(const b of T.bases)if(b.hp>0)add(b.node);
+        for(const w of T.towers)add(w.node);
+        return out;})(),
+      allEnemyBaseNodes:Array.from(T.known),   // 정찰로 확인한 적 거점만
+      // 확인한 적 거점의 코드 중 내가 아는 자리. 모르는 자리는 '?'
+      // 내가 제출해 둔 적 거점 코드
+      keys:[...T.subm.entries()].map(([node,m])=>({node,pairs:Object.fromEntries(m)})),
+      enemyTowers:E.towers.filter(w=>vst[w.node]).map(w=>({id:w.id,node:w.node,hp:w.hp})),
+      res:this.map.resNodes.filter(n=>vst[n]).map(n=>({node:n,owner:this.resOwner[n]})),
+      coverage:covArr,visible:visArr,visibleStruct:vstArr,
+      // 지도 안개: 지금까지 본 노드와, 그중 미지 이웃을 가진 개척선
+      known:(()=>{const o=[];for(let i=0;i<this.N;i++)if(T.seenTer[i])o.push(i);return o;})(),
+      frontier:(()=>{const o=[];for(let i=0;i<this.N;i++){ if(!T.seenTer[i])continue;
+        if(this.map.adj[i].some(j=>!T.seenTer[j]))o.push(i);} return o;})(),
+      // 본 적 있는 노드의 지형만. 못 본 곳은 null이다
+      terrain:Array.from({length:this.N},(_,i)=>T.seenTer[i]?this.map.terrain[i]:null),
+      rivers:(()=>{const out=[];for(const [a,b] of this.map.edges){
+        if(!T.seenTer[a]||!T.seenTer[b])continue;
+        const k=this.map.ekey(a,b), v=this.map.river.get(k);
+        if(v)out.push({a,b,kind:v});} return out;})(),
+      intercepts:(T.prev?T.prev.intercepts:[]).slice(),
+      // 암호책 교체: 쓴 횟수와 다음 값. 내 암호책이 얼마나 털렸는지는 알려주지 않는다
+      recode:{used:T.recodeN,max:this.P.RECODE_MAX,cost:this.P.RECODE_COST+this.P.RECODE_STEP*T.recodeN},
+      mines:T.mines.map(m=>({node:m.node,ttl:m.exp-this.turn})),
+      // 적 지뢰는 드론 시야 안만 보인다
+      enemyMines:(()=>{const dv=this.visibleSet(t,'struct','drone');return E.mines.filter(m=>dv[m.node]).map(m=>({node:m.node}));})(),
+      mineEv:(T.prev&&T.prev.mineEv?T.prev.mineEv:[]).slice(),
+      captured:(T.prev&&T.prev.captured?T.prev.captured:[]).slice(),   // 지난 턴 노획한 적 탑의 통신 기록 {node, records:[{turn, plain:[낱말...]}]} — 부호는 없다
+      tapLost:(T.prev?T.prev.tapLost:[]).slice(),
+      decoyDown:(T.prev?T.prev.decoyDown:[]).slice(),
+      invalid:(T.prev?T.prev.invalid:[]).slice()
+    };
+  }
+  snapshot(){
+    const f={t:this.turn,gold:[this.teams[0].gold,this.teams[1].gold],
+      units:[],bases:[],towers:[],taps:[],mines:[],packets:[],res:[],vis:[],cov:[]};
+    for(const t of [0,1]){
+      f.units.push(this.teams[t].units.map(u=>[u.id,u.type,u.hp,u.node,u.iso?1:0]));
+      f.bases.push(this.teams[t].bases.map(b=>[b.node,b.hp,b.hq?1:0]));
+      f.towers.push(this.teams[t].towers.map(w=>[w.id,w.node,w.hp]));
+      // 감염된 구조물마다 한 줄 — 화면은 '이 구조물이 뚫렸나'만 본다
+      f.taps.push([].concat(...this.teams[t].taps.map(p=>[...p.inf.keys()].map(id=>[id,p.inf.get(id).d,p.off?1:0]))));
+      f.mines.push(this.teams[t].mines.map(m=>m.node));
+      f.packets.push(this.teams[t].packets.map(p=>[p.node,p.ready,p.cmd.c]));
+      const v=this.visibleSet(t,'struct');f.vis.push(Array.from(v));
+      f.cov.push(Array.from(this.commGraph(t).cov));
+    }
+    f.res=this.map.resNodes.map(n=>this.resOwner[n]);
+    this.frames.push(f);
+  }
+  run(){while(!this.over&&this.turn<this.P.MAXTURN)this.step();if(!this.over)this.checkEnd();return this.result;}
+}
+// 비행 유닛: 정찰 드론과 소해 드론. 구조물과 지뢰만 보고, 발이 묶이지 않고, 지뢰를 밟지 않는다
+function FLY(u){return u.type==='DRONE'||u.type==='SWEEPER';}
+function TN(t){return t===0?'A팀':'B팀';}
+function fmtCmd(c){
+  if(c.c==='MOVE')return 'MOVE u'+c.unit+'→'+c.to;
+  if(c.c==='BUILD')return 'BUILD '+c.type+'@'+c.base;
+  if(c.c==='TOWER')return 'TOWER u'+c.unit;
+  if(c.c==='TAP')return 'TAP @'+c.node;
+  if(c.c==='MINE')return 'MINE @'+c.node;
+  if(c.c==='RECODE')return 'RECODE @'+c.base;
+  if(c.c==='KEY')return 'KEY @'+c.base;
+  if(c.c==='BURN')return 'BURN @'+c.tower;
+  if(c.c==='UPGRADE')return 'UPGRADE @'+c.base;
+  return c.c;
+}
+
+/* ═══════════════ 3. 샘플 봇 ═══════════════ */
+const RANDOM_SRC=`/* random — 무작위 봇. 밸런스 하한선 측정용 */
+let n = 0;
+return {
+  hq(ctx){ return ctx.myBases[0]; },
+  turn(obs, ctx){
+    const cmds = [], hq = obs.bases.find(b => b.isHQ && b.hp > 0) || obs.bases[0];
+    if(!hq) return cmds;
+    if(obs.gold >= 12 && obs.pop < ctx.P.POP && (n++ % 3 === 0))
+      cmds.push({c:'BUILD', from:hq.node, base:hq.node, type: n % 2 ? 'SCOUT' : 'INF'});
+    for(const u of obs.units){
+      if(u.iso || u.order.k === 'MOVE') continue;
+      const nbr = ctx.adj[u.node];
+      cmds.push({c:'MOVE', from:hq.node, unit:u.id, to: nbr[(u.id + n) % nbr.length]});
+    }
+    return cmds;
+  }
+};`;
+// bots/*.js 원본을 tools/embed.js가 아래 표지 사이에 넣는다. 여기를 직접 고치지 않는다.
+/*BOTS-BEGIN*/
+const BOTS={
+  scarecrow:{name:"1티어 · 허수아비", src:"// [scarecrow] 1티어 · 허수아비 — 가끔 유닛을 뽑고 무작위로 걷는다. 사다리의 바닥이다\nconst OPT={};\nlet n = 0;\nreturn {\n  hq(ctx){ return ctx.myBases[0]; },\n  turn(obs, ctx){\n    const cmds = [], hq = obs.bases.find(b => b.isHQ && b.hp > 0) || obs.bases[0];\n    if(!hq) return cmds;\n    if(obs.gold >= 12 && obs.pop < ctx.P.POP && (n++ % 3 === 0))\n      cmds.push({c:'BUILD', from:hq.node, base:hq.node, type: n % 2 ? 'SCOUT' : 'INF'});\n    for(const u of obs.units){\n      if(u.iso || u.order.k === 'MOVE') continue;\n      const nbr = ctx.adj[u.node];\n      cmds.push({c:'MOVE', from:hq.node, unit:u.id, to: nbr[(u.id + n) % nbr.length]});\n    }\n    return cmds;\n  }\n};"},
+};
+/*BOTS-END*/
+/*DOCS-BEGIN*/
+const DOCS={"player":{"md":"# IRTS — 규칙 안내\n\n두 팀의 코드 봇이 그래프 모양의 지도 위에서 겨루는 정보전 전략 게임이다. 이 안내서는 사람이 게임을 이해하고 경기를 읽기 위한 것이다. 봇을 만드는 데 필요한 세부 사양은 봇 제작 명세서에 따로 있다.\n\n## 한눈에 보기\n\n- 각 팀은 거점 넷을 세우고 그중 하나를 몰래 본진으로 정한다. **상대 본진을 부수면 이긴다.**\n- 모든 거점에는 포탑이 있어, 그냥 들이치는 병력은 녹는다. 포탑을 잠재우려면 **그 거점의 암호책을 풀어야** 한다.\n- 암호책은 **도청**과 **노획**으로만 풀린다. 상대가 보내는 명령을 엿듣고, 눈으로 본 상대의 움직임과 맞대어 부호의 뜻을 알아낸다.\n- 상대도 같은 일을 한다. 위장 거점에서 명령을 보내 본진을 숨기고, 털렸다 싶으면 암호책을 바꾼다.\n- 운 요소는 없다. 같은 지도와 같은 봇이면 언제나 같은 경기가 된다.\n\n## 1. 승리\n\n상대 본진을 부수면 이긴다. 제한 턴이 지나도록 본진이 남아 있으면 판정으로 가린다.\n\n- 판정 점수는 **본진 HP 비율**에 **상대 본진 암호책을 맞게 해독한 낱말 하나당 5%**(10낱말까지)를 더한 값이다. 점수가 높은 쪽이 이긴다.\n- 두 팀이 해독한 낱말 수가 같고 점수 차가 0.1보다 작으면, 본진의 남은 HP가 많은 쪽이 이긴다.\n- 그것도 같으면 거점 수, 거점 총 HP, 자원지, 중계탑 수의 순서로 가른다.\n\n## 2. 지도\n\n| 크기 | 노드 | 인구 한도 | 제한 턴 |\n|---|---:|---:|---:|\n| 소형 | 100 | 15 | 350 |\n| 중형 | 150 | 30 | 450 |\n| 대형 | 250 | 40 | 600 |\n\n- 지도는 노드와 길로 이루어진 그래프다. 거리는 모두 칸(길 몇 개를 지나는가)으로 잰다.\n- 팀마다 거점 후보 8곳이 있고, 상대의 후보는 알려주지 않는다.\n- 가 본 적 없는 칸은 좌표도 길도 알려주지 않는다.\n\n## 3. 경제와 유닛\n\n- 시작 골드는 30이고, 턴마다 2골드와 점령한 자원지 하나당 1골드가 들어온다. 자원지는 내 지상 유닛만 서 있으면 내 것이 된다.\n\n| 유닛 | 값 | 속도 | 시야 | 역할 |\n|---|---:|---:|---:|---|\n| 정찰병 | 5 | 2 | 2 | 싸우지 못한다. 길을 찾고 탑을 짓는다 |\n| 보병 | 8 | 1 | 1 | HP 3. 싸우고 거점을 부순다 |\n| 정찰 드론 | 10 | 3 | 4 | 구조물만 본다. 인구에 들지 않고, 적에게 발이 묶이지 않는다 |\n\n- 지상 유닛은 서 있는 칸에 **중계탑**(4골드, HP 5)을 지을 수 있다.\n- 유닛은 결제한 거점과 다른 거점에서 나오게 할 수 있다.\n\n## 4. 통신\n\n- 거점과 중계탑은 둘레 2칸에 전파를 낸다. 4칸 안의 구조물끼리 통신망으로 이어지고, 이어진 두 구조물 사이의 길에도 전파가 닿는다.\n- 명령은 거점에서 출발해 통신망을 턴마다 2칸씩 간다. 전파가 닿지 않는 곳의 유닛에게는 명령이 가지 않는다.\n- **본진은 사령부**이고, 나머지 셋은 **위장 거점**이다. 위장 거점은 한 턴에 명령을 셋까지만 보낼 수 있다.\n- 위장 거점이 보내는 명령에는 **인증 부호** 둘이 붙는다. 명령어와 첫 값을 본진 암호책으로 적은 것이다. 위장 거점은 본진의 명령을 중계할 뿐이기 때문이다. 그래서 본진을 숨기려 위장 거점을 쓸수록 본진 암호책이 조금씩 샌다.\n- 전파권 밖의 유닛은 **고립**된다. 마지막 명령만 이행하고, 싸움에서 1.5배로 맞고 절반만 때린다. 고립 중에 본 것은 전파권에 돌아와야 보고된다.\n\n## 5. 도청\n\n- 적 전파가 닿는 칸에 **도청기**(5골드)를 심는다. 도청기는 그 칸을 덮는 적 구조물에 붙고, 5턴마다 한 칸씩 2칸까지 퍼진다. 상대는 도청기를 볼 수 없다.\n- 도청기가 퍼진 구조물을 지나는 적 명령이 들린다. 들리는 것은 **암호문**과 **들은 자리에서 발신 거점까지의 거리**뿐이다.\n- 거리는 본진을 찾는 실마리가 된다. 여러 곳에서 들은 거리를 겹치면 발신 거점이 좁혀진다.\n\n## 6. 암호책\n\n- 거점마다 비밀 암호책이 있다. 낱말(명령어, 번호, 유닛 종류)마다 두 글자 부호가 정해져 있고, 명령은 보낸 거점의 암호책으로 적혀 세 부호로 들린다.\n- 명령의 틀은 공개되어 있다. 이동 `MV 유닛 목적지`, 생산 `BD 결제거점 종류`, 중계탑 `TW 유닛`, 암호책 교체 `RC 거점`, 강화 `UP 거점`, 소각 `BN 탑`. 값이 하나뿐인 명령의 빈자리에는 매번 새로 뽑는 허수 부호가 들어간다.\n- 부호의 뜻은 알려주지 않는다. 예컨대 어떤 부호가 들린 직후 적 보병이 새로 나타났다면, 그 부호가 생산 명령이고 종류 자리가 보병일 수 있다.\n\n## 7. 포탑과 해독\n\n- 모든 거점의 포탑은 매 턴 그 칸의 적 지상 유닛에게 화력만큼 피해를 준다. 기본 화력은 4이다.\n- 상대 거점의 암호책 해독을 **제출**하면, 맞은 낱말 수에서 틀린 낱말 수를 뺀 값 k만큼 그 포탑이 나를 약하게 쏜다. 화력은 (1 − k/6)배가 되고, **6낱말을 풀면 포탑이 나를 쏘지 않는다.**\n- 제출한 해독이 맞았는지는 알려주지 않는다. 포탑이 덜 쏘는 것을 보고 짐작한다.\n- 보병 한 기는 거점을 턴마다 1씩 깎는다. 거점은 그 칸에 있는 주인 팀 유닛이 모두 쓰러진 뒤에만 깎인다. 거점의 기본 HP는 60이다.\n- 적이 떠나고 5턴이 지나면 거점은 턴마다 HP 1을 회복한다.\n- 적 거점의 HP는 온전·손상·위험 세 단계로만 보인다.\n- 위장 거점이 부서지면 양 팀에 공개된다.\n\n## 8. 거점 강화\n\n- 거점의 레벨을 하나 올리면 포탑 화력이 3, 최대 HP와 현재 HP가 20 오른다. Lv.5까지 오른다.\n- 값은 다음 레벨의 제곱에 20을 곱한 것이다(20·80·180·320·500골드).\n- 강화 레벨은 상대에게 보이지 않는다. 다만 강화 명령은 도청될 수 있다.\n\n## 9. 노획과 소각\n\n- 중계탑은 자기를 지나간 명령 가운데 최근 10턴 안의 것을 거점마다 두 건씩 기억한다. 암호책이 오래될수록(100턴마다 한 건씩) 더 많이 기억한다.\n- 적 중계탑을 부수면 그 기억을 **노획**한다. 노획한 기록에는 명령의 평문, 중계된 턴, 앞의 두 부호가 들어 있다. 같은 턴에 엿들은 암호문과 맞대면 나머지 부호도 풀린다.\n- 내 탑은 스스로 부술 수 있다(**소각**). 소각한 탑은 노획되지 않는다. 다만 소각 명령이 닿기 전에 부서지면 노획된다.\n\n## 10. 암호책 교체\n\n- 내 거점 하나의 암호책을 새로 뽑는다. 값은 20골드에서 시작해 쓸 때마다 20씩 오르고, 한 경기에 세 번까지만 쓴다.\n- 새 암호책이 포탑까지 배포되는 데 **8턴**이 걸리고, 그동안 포탑은 옛 암호책으로 판별한다. 그 뒤 상대가 제출해 둔 해독은 모두 틀린 것이 된다.\n- 그 거점에 붙어 있던 상대 도청기는 꺼진다. 상대는 다시 켤 수 있다.\n- 내 암호책이 얼마나 털렸는지는 알려주지 않는다. 언제 바꿀지는 정황으로 짐작해야 한다.\n\n## 11. 전투\n\n- 같은 칸에 양 팀 유닛이 있으면 싸운다. 보병 한 기가 1 피해를 주고, HP가 낮은 적부터 쓰러진다.\n- 적 전투 유닛이 있는 칸에 들어간 지상 유닛은 그 턴 더 움직이지 못한다.\n\n## 경기를 읽는 법\n\n경기는 대개 다음 흐름을 따른다.\n\n1. **찾기.** 정찰병과 드론으로 적 거점을 찾는다. 넷 가운데 어느 것이 본진인지는 모른다.\n2. **듣기.** 적 전파권에 도청기를 심고, 들리는 명령의 양과 거리로 본진을 좁힌다.\n3. **풀기.** 들은 부호와 본 움직임을 맞대고, 적 탑을 부숴 노획하고, 위장 거점의 인증 부호를 읽어 본진 암호책을 채운다.\n4. **치기.** 여섯 낱말을 풀어 포탑을 잠재운 뒤 병력을 보내 본진을 부순다.\n5. **막기.** 그 사이 상대도 같은 일을 한다. 위장 거점으로 본진을 숨기고, 탑을 태우고, 털렸다 싶으면 암호책을 바꾼다. 암호책을 교체해도 8턴은 옛 해독이 살아 있으므로, 적이 오기 전에 미리 바꿔야 효과가 있다.\n\n## 용어\n\n| 용어 | 뜻 |\n|---|---|\n| 본진 | 팀의 진짜 사령부. 부서지면 진다 |\n| 위장 거점 | 본진이 아닌 거점. 한 턴에 명령 셋까지 보낸다 |\n| 전파권 | 내 구조물의 전파가 닿는 칸. 이 안의 유닛만 명령을 받는다 |\n| 고립 | 전파권 밖에 있는 상태 |\n| 도청기 | 적 구조물에 붙어 그곳을 지나는 적 명령을 엿듣는 장치 |\n| 암호책 | 거점마다 낱말을 두 글자 부호로 바꾸는 비밀 표 |\n| 인증 부호 | 위장 거점이 보내는 명령에 붙는, 본진 암호책으로 적은 부호 둘 |\n| 해독 제출 | 적 거점의 부호와 낱말 짝을 내어 그 포탑을 약하게 하는 일 |\n| 노획 | 적 중계탑을 부숴 그 탑이 기억하던 명령 기록을 얻는 일 |\n| 암호책 교체 | 내 거점의 암호책을 새로 뽑는 일. 8턴 뒤에 포탑에 적용된다 |\n","html":"<p>두 팀의 코드 봇이 그래프 모양의 지도 위에서 겨루는 정보전 전략 게임이다. 이 안내서는 사람이 게임을 이해하고 경기를 읽기 위한 것이다. 봇을 만드는 데 필요한 세부 사양은 봇 제작 명세서에 따로 있다.</p>\n<h2>한눈에 보기</h2>\n<ul>\n<li>각 팀은 거점 넷을 세우고 그중 하나를 몰래 본진으로 정한다. <strong>상대 본진을 부수면 이긴다.</strong></li>\n<li>모든 거점에는 포탑이 있어, 그냥 들이치는 병력은 녹는다. 포탑을 잠재우려면 <strong>그 거점의 암호책을 풀어야</strong> 한다.</li>\n<li>암호책은 <strong>도청</strong>과 <strong>노획</strong>으로만 풀린다. 상대가 보내는 명령을 엿듣고, 눈으로 본 상대의 움직임과 맞대어 부호의 뜻을 알아낸다.</li>\n<li>상대도 같은 일을 한다. 위장 거점에서 명령을 보내 본진을 숨기고, 털렸다 싶으면 암호책을 바꾼다.</li>\n<li>운 요소는 없다. 같은 지도와 같은 봇이면 언제나 같은 경기가 된다.</li>\n</ul>\n<h2>1. 승리</h2>\n<p>상대 본진을 부수면 이긴다. 제한 턴이 지나도록 본진이 남아 있으면 판정으로 가린다.</p>\n<ul>\n<li>판정 점수는 <strong>본진 HP 비율</strong>에 <strong>상대 본진 암호책을 맞게 해독한 낱말 하나당 5%</strong>(10낱말까지)를 더한 값이다. 점수가 높은 쪽이 이긴다.</li>\n<li>두 팀이 해독한 낱말 수가 같고 점수 차가 0.1보다 작으면, 본진의 남은 HP가 많은 쪽이 이긴다.</li>\n<li>그것도 같으면 거점 수, 거점 총 HP, 자원지, 중계탑 수의 순서로 가른다.</li>\n</ul>\n<h2>2. 지도</h2>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>크기</th>\n<th align=\"right\">노드</th>\n<th align=\"right\">인구 한도</th>\n<th align=\"right\">제한 턴</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>소형</td>\n<td align=\"right\">100</td>\n<td align=\"right\">15</td>\n<td align=\"right\">350</td>\n</tr>\n<tr>\n<td>중형</td>\n<td align=\"right\">150</td>\n<td align=\"right\">30</td>\n<td align=\"right\">450</td>\n</tr>\n<tr>\n<td>대형</td>\n<td align=\"right\">250</td>\n<td align=\"right\">40</td>\n<td align=\"right\">600</td>\n</tr>\n</tbody></table></div>\n<ul>\n<li>지도는 노드와 길로 이루어진 그래프다. 거리는 모두 칸(길 몇 개를 지나는가)으로 잰다.</li>\n<li>팀마다 거점 후보 8곳이 있고, 상대의 후보는 알려주지 않는다.</li>\n<li>가 본 적 없는 칸은 좌표도 길도 알려주지 않는다.</li>\n</ul>\n<h2>3. 경제와 유닛</h2>\n<ul>\n<li>시작 골드는 30이고, 턴마다 2골드와 점령한 자원지 하나당 1골드가 들어온다. 자원지는 내 지상 유닛만 서 있으면 내 것이 된다.</li>\n</ul>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>유닛</th>\n<th align=\"right\">값</th>\n<th align=\"right\">속도</th>\n<th align=\"right\">시야</th>\n<th>역할</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>정찰병</td>\n<td align=\"right\">5</td>\n<td align=\"right\">2</td>\n<td align=\"right\">2</td>\n<td>싸우지 못한다. 길을 찾고 탑을 짓는다</td>\n</tr>\n<tr>\n<td>보병</td>\n<td align=\"right\">8</td>\n<td align=\"right\">1</td>\n<td align=\"right\">1</td>\n<td>HP 3. 싸우고 거점을 부순다</td>\n</tr>\n<tr>\n<td>정찰 드론</td>\n<td align=\"right\">10</td>\n<td align=\"right\">3</td>\n<td align=\"right\">4</td>\n<td>구조물만 본다. 인구에 들지 않고, 적에게 발이 묶이지 않는다</td>\n</tr>\n</tbody></table></div>\n<ul>\n<li>지상 유닛은 서 있는 칸에 <strong>중계탑</strong>(4골드, HP 5)을 지을 수 있다.</li>\n<li>유닛은 결제한 거점과 다른 거점에서 나오게 할 수 있다.</li>\n</ul>\n<h2>4. 통신</h2>\n<ul>\n<li>거점과 중계탑은 둘레 2칸에 전파를 낸다. 4칸 안의 구조물끼리 통신망으로 이어지고, 이어진 두 구조물 사이의 길에도 전파가 닿는다.</li>\n<li>명령은 거점에서 출발해 통신망을 턴마다 2칸씩 간다. 전파가 닿지 않는 곳의 유닛에게는 명령이 가지 않는다.</li>\n<li><strong>본진은 사령부</strong>이고, 나머지 셋은 <strong>위장 거점</strong>이다. 위장 거점은 한 턴에 명령을 셋까지만 보낼 수 있다.</li>\n<li>위장 거점이 보내는 명령에는 <strong>인증 부호</strong> 둘이 붙는다. 명령어와 첫 값을 본진 암호책으로 적은 것이다. 위장 거점은 본진의 명령을 중계할 뿐이기 때문이다. 그래서 본진을 숨기려 위장 거점을 쓸수록 본진 암호책이 조금씩 샌다.</li>\n<li>전파권 밖의 유닛은 <strong>고립</strong>된다. 마지막 명령만 이행하고, 싸움에서 1.5배로 맞고 절반만 때린다. 고립 중에 본 것은 전파권에 돌아와야 보고된다.</li>\n</ul>\n<h2>5. 도청</h2>\n<ul>\n<li>적 전파가 닿는 칸에 <strong>도청기</strong>(5골드)를 심는다. 도청기는 그 칸을 덮는 적 구조물에 붙고, 5턴마다 한 칸씩 2칸까지 퍼진다. 상대는 도청기를 볼 수 없다.</li>\n<li>도청기가 퍼진 구조물을 지나는 적 명령이 들린다. 들리는 것은 <strong>암호문</strong>과 <strong>들은 자리에서 발신 거점까지의 거리</strong>뿐이다.</li>\n<li>거리는 본진을 찾는 실마리가 된다. 여러 곳에서 들은 거리를 겹치면 발신 거점이 좁혀진다.</li>\n</ul>\n<h2>6. 암호책</h2>\n<ul>\n<li>거점마다 비밀 암호책이 있다. 낱말(명령어, 번호, 유닛 종류)마다 두 글자 부호가 정해져 있고, 명령은 보낸 거점의 암호책으로 적혀 세 부호로 들린다.</li>\n<li>명령의 틀은 공개되어 있다. 이동 <code>MV 유닛 목적지</code>, 생산 <code>BD 결제거점 종류</code>, 중계탑 <code>TW 유닛</code>, 암호책 교체 <code>RC 거점</code>, 강화 <code>UP 거점</code>, 소각 <code>BN 탑</code>. 값이 하나뿐인 명령의 빈자리에는 매번 새로 뽑는 허수 부호가 들어간다.</li>\n<li>부호의 뜻은 알려주지 않는다. 예컨대 어떤 부호가 들린 직후 적 보병이 새로 나타났다면, 그 부호가 생산 명령이고 종류 자리가 보병일 수 있다.</li>\n</ul>\n<h2>7. 포탑과 해독</h2>\n<ul>\n<li>모든 거점의 포탑은 매 턴 그 칸의 적 지상 유닛에게 화력만큼 피해를 준다. 기본 화력은 4이다.</li>\n<li>상대 거점의 암호책 해독을 <strong>제출</strong>하면, 맞은 낱말 수에서 틀린 낱말 수를 뺀 값 k만큼 그 포탑이 나를 약하게 쏜다. 화력은 (1 − k/6)배가 되고, <strong>6낱말을 풀면 포탑이 나를 쏘지 않는다.</strong></li>\n<li>제출한 해독이 맞았는지는 알려주지 않는다. 포탑이 덜 쏘는 것을 보고 짐작한다.</li>\n<li>보병 한 기는 거점을 턴마다 1씩 깎는다. 거점은 그 칸에 있는 주인 팀 유닛이 모두 쓰러진 뒤에만 깎인다. 거점의 기본 HP는 60이다.</li>\n<li>적이 떠나고 5턴이 지나면 거점은 턴마다 HP 1을 회복한다.</li>\n<li>적 거점의 HP는 온전·손상·위험 세 단계로만 보인다.</li>\n<li>위장 거점이 부서지면 양 팀에 공개된다.</li>\n</ul>\n<h2>8. 거점 강화</h2>\n<ul>\n<li>거점의 레벨을 하나 올리면 포탑 화력이 3, 최대 HP와 현재 HP가 20 오른다. Lv.5까지 오른다.</li>\n<li>값은 다음 레벨의 제곱에 20을 곱한 것이다(20·80·180·320·500골드).</li>\n<li>강화 레벨은 상대에게 보이지 않는다. 다만 강화 명령은 도청될 수 있다.</li>\n</ul>\n<h2>9. 노획과 소각</h2>\n<ul>\n<li>중계탑은 자기를 지나간 명령 가운데 최근 10턴 안의 것을 거점마다 두 건씩 기억한다. 암호책이 오래될수록(100턴마다 한 건씩) 더 많이 기억한다.</li>\n<li>적 중계탑을 부수면 그 기억을 <strong>노획</strong>한다. 노획한 기록에는 명령의 평문, 중계된 턴, 앞의 두 부호가 들어 있다. 같은 턴에 엿들은 암호문과 맞대면 나머지 부호도 풀린다.</li>\n<li>내 탑은 스스로 부술 수 있다(<strong>소각</strong>). 소각한 탑은 노획되지 않는다. 다만 소각 명령이 닿기 전에 부서지면 노획된다.</li>\n</ul>\n<h2>10. 암호책 교체</h2>\n<ul>\n<li>내 거점 하나의 암호책을 새로 뽑는다. 값은 20골드에서 시작해 쓸 때마다 20씩 오르고, 한 경기에 세 번까지만 쓴다.</li>\n<li>새 암호책이 포탑까지 배포되는 데 <strong>8턴</strong>이 걸리고, 그동안 포탑은 옛 암호책으로 판별한다. 그 뒤 상대가 제출해 둔 해독은 모두 틀린 것이 된다.</li>\n<li>그 거점에 붙어 있던 상대 도청기는 꺼진다. 상대는 다시 켤 수 있다.</li>\n<li>내 암호책이 얼마나 털렸는지는 알려주지 않는다. 언제 바꿀지는 정황으로 짐작해야 한다.</li>\n</ul>\n<h2>11. 전투</h2>\n<ul>\n<li>같은 칸에 양 팀 유닛이 있으면 싸운다. 보병 한 기가 1 피해를 주고, HP가 낮은 적부터 쓰러진다.</li>\n<li>적 전투 유닛이 있는 칸에 들어간 지상 유닛은 그 턴 더 움직이지 못한다.</li>\n</ul>\n<h2>경기를 읽는 법</h2>\n<p>경기는 대개 다음 흐름을 따른다.</p>\n<ol>\n<li><strong>찾기.</strong> 정찰병과 드론으로 적 거점을 찾는다. 넷 가운데 어느 것이 본진인지는 모른다.</li>\n<li><strong>듣기.</strong> 적 전파권에 도청기를 심고, 들리는 명령의 양과 거리로 본진을 좁힌다.</li>\n<li><strong>풀기.</strong> 들은 부호와 본 움직임을 맞대고, 적 탑을 부숴 노획하고, 위장 거점의 인증 부호를 읽어 본진 암호책을 채운다.</li>\n<li><strong>치기.</strong> 여섯 낱말을 풀어 포탑을 잠재운 뒤 병력을 보내 본진을 부순다.</li>\n<li><strong>막기.</strong> 그 사이 상대도 같은 일을 한다. 위장 거점으로 본진을 숨기고, 탑을 태우고, 털렸다 싶으면 암호책을 바꾼다. 암호책을 교체해도 8턴은 옛 해독이 살아 있으므로, 적이 오기 전에 미리 바꿔야 효과가 있다.</li>\n</ol>\n<h2>용어</h2>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>용어</th>\n<th>뜻</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>본진</td>\n<td>팀의 진짜 사령부. 부서지면 진다</td>\n</tr>\n<tr>\n<td>위장 거점</td>\n<td>본진이 아닌 거점. 한 턴에 명령 셋까지 보낸다</td>\n</tr>\n<tr>\n<td>전파권</td>\n<td>내 구조물의 전파가 닿는 칸. 이 안의 유닛만 명령을 받는다</td>\n</tr>\n<tr>\n<td>고립</td>\n<td>전파권 밖에 있는 상태</td>\n</tr>\n<tr>\n<td>도청기</td>\n<td>적 구조물에 붙어 그곳을 지나는 적 명령을 엿듣는 장치</td>\n</tr>\n<tr>\n<td>암호책</td>\n<td>거점마다 낱말을 두 글자 부호로 바꾸는 비밀 표</td>\n</tr>\n<tr>\n<td>인증 부호</td>\n<td>위장 거점이 보내는 명령에 붙는, 본진 암호책으로 적은 부호 둘</td>\n</tr>\n<tr>\n<td>해독 제출</td>\n<td>적 거점의 부호와 낱말 짝을 내어 그 포탑을 약하게 하는 일</td>\n</tr>\n<tr>\n<td>노획</td>\n<td>적 중계탑을 부숴 그 탑이 기억하던 명령 기록을 얻는 일</td>\n</tr>\n<tr>\n<td>암호책 교체</td>\n<td>내 거점의 암호책을 새로 뽑는 일. 8턴 뒤에 포탑에 적용된다</td>\n</tr>\n</tbody></table></div>\n"},"spec":{"md":"# IRTS — 봇 제작 명세\n\n이 문서는 봇을 작성하는 사람과 AI를 위한 기술 명세다. 규칙의 취지와 경기 흐름은 규칙 안내서에 있고, 이 문서는 엔진이 실제로 하는 일을 빠짐없이 적는다. 규칙 안내서와 이 문서가 다르면 이 문서가 엔진과 같다.\n\n## 0. 요약\n\n- 봇은 자바스크립트 함수 본문이다. `setup(ctx)`와 `turn(obs, ctx)`를 가진 객체를 반환한다.\n- 매 턴 `turn`이 관측 `obs`를 받아 명령 배열을 반환한다. 한 턴의 시간 제한은 100ms이다.\n- 이기는 조건은 상대 본진의 HP를 0으로 만드는 것이다. 본진 칸의 포탑은 상대 암호책 해독(KEY)를 제출해야 약해진다.\n- 결정론적이다. 난수는 `ctx.rand()`만 쓴다. `Math.random`, 시간, 전역 상태를 쓰지 않는다.\n\n## 1. 봇의 형태\n\n```js\n// 파일 전체가 함수 본문이다. 최상위 변수는 경기 동안 유지된다\nlet memory = {};\nreturn {\n  // 0턴에 한 번 호출된다. 내 슬롯 8곳 중 4곳과 본진을 고른다\n  setup(ctx) {\n    const S = ctx.mySlots;\n    return { bases: [S[0], S[2], S[4], S[6]], hq: S[4] };\n  },\n  // 매 턴 호출된다. 명령 객체의 배열을 반환한다\n  turn(obs, ctx) {\n    return [];\n  }\n};\n```\n\n- `setup`이 없거나 잘못된 값을 반환하면 슬롯 앞의 4곳에 거점을 세운다.\n- `setup` 시점에는 지도를 보지 못한다(`ctx.dist`는 −1, `ctx.nodes`는 `null`을 준다).\n- 예외를 던지면 즉시 실격패다. 턴마다 100ms를 넘기면 시간 초과로 세고, 5회를 넘기면 실격패다.\n\n### 1.1 실행 환경\n\n공식 경기에서 봇은 격리된 환경에서 실행된다.\n\n- 봇은 엔진과 다른 스레드의 별도 JavaScript 영역에서 돌아간다. 사용할 수 있는 것은 표준 내장 객체(`Math`, `JSON`, `Array`, `Map`, 형식화 배열 등)뿐이며, `require`, `process`, 파일, 네트워크, 타이머는 없다.\n- `eval`과 `new Function`처럼 문자열에서 코드를 만드는 기능은 막혀 있다.\n- `Math.random`은 팀마다 고정된 시드의 난수로 바뀐다. 같은 경기는 언제나 같게 재현된다. 따로 난수가 필요하면 `ctx.rand()`를 쓴다.\n- `obs`와 `ctx`는 매 호출 새로 만든 사본이다. 고쳐 써도 엔진에는 영향이 없다. `ctx.P`와 `ctx.type`은 얼어 있어, 고쳐 쓰려 하면 예외가 나고 실격패한다.\n- 반환값과 `guess`는 JSON으로 전달된다. 함수, `undefined`, `Map`, `Set`은 전달되지 않는다.\n- `console` 출력은 버려진다.\n- 한 번의 호출이 3초를 넘기면 실행을 끊고 실격패로 처리한다. 경기 전체에 걸친 비동기 작업(`Promise` 연쇄 등)도 그 호출의 시간에 포함된다.\n- 메모리는 봇 하나당 256MB로 제한된다.\n\n## 2. 턴 진행 순서\n\n한 턴은 아래 순서로 진행된다. 양 팀은 같은 순서를 동시에 겪는다.\n\n1. **관측 전달.** 지난 턴 끝의 상태와 지난 턴에 생긴 사건(도청, 노획, 거절된 명령 등)을 `obs`로 준다.\n2. **명령 수집.** `turn`을 호출한다. 명령을 검사하고, 받는 대상(아래 3.2절)마다 마지막 명령 하나만 남긴다.\n3. **패킷 생성.** 발신 한도를 적용하고 비용을 치른다. 골드가 모자라면 그 명령은 거절된다.\n4. **통신과 도청.** 패킷이 통신망을 턴당 최대 2홉 이동한다. 지나간 구조물에 적 도청기가 퍼져 있으면 도청된다. 중계탑은 지나간 명령을 기록한다.\n5. **실행.** 목적지에 닿은 명령이 실행된다.\n6. **고립 판정.** 전파권 밖의 유닛을 고립으로 표시한다.\n7. **이동.** 유닛이 명령받은 목적지로 움직인다.\n8. **전투.** 같은 칸의 양 팀 유닛이 싸우고, 거점 포탑이 쏜다.\n9. **구조물 공격.** 거점과 중계탑이 깎이고, 부서진 탑은 노획된다. 거점 회복도 여기서 일어난다.\n10. **고립 재판정.**\n11. **자원지 점령, 수입, 적 거점 발견 기록, 도청기 확산.**\n12. **승패 판정.** 본진이 부서졌으면 끝난다. 제한 턴이면 판정한다(9절).\n\n## 3. 명령\n\n### 3.1 명령 형식\n\n모든 명령은 `from`(발신 거점 노드)을 가진다. 발신 거점은 살아 있는 내 거점이어야 한다.\n\n| 명령 | 형식 | 비용 | 받는 곳 |\n|---|---|---:|---|\n| 이동 | `{c:'MOVE', from, unit, to}` | 0 | 유닛 |\n| 생산 | `{c:'BUILD', from, base, at?, type:'SCOUT'\\|'INF'\\|'DRONE'}` | 유닛 값 | 출현 거점(`at`, 생략하면 `base`) |\n| 중계탑 | `{c:'TOWER', from, unit}` | 4 | 유닛 |\n| 도청기 | `{c:'TAP', from, node}` | 5 (재점등 10) | 즉시 실행 |\n| 해독 제출 | `{c:'KEY', from, base, pairs:{부호:'낱말'}}` | 0 | 즉시 실행 |\n| 암호책 교체 | `{c:'RECODE', from, base}` | 20 + 20 × 사용 횟수 | 대상 거점 |\n| 강화 | `{c:'UPGRADE', from, base}` | 20 × (다음 단계)² | 대상 거점 |\n| 소각 | `{c:'BURN', from, tower}` | 0 | 대상 탑(`tower`는 탑의 노드 번호) |\n\n- `BUILD`의 `base`는 값을 치르는 거점, `at`은 유닛이 나올 거점이다. 둘 다 살아 있는 내 거점이어야 한다.\n- `TAP`과 `KEY`는 통신망을 타지 않는다. 보낸 거점에서 바로 실행되고, 도청되지 않으며, 발신 한도에도 세지 않는다.\n\n### 3.2 같은 대상에 여러 명령\n\n받는 대상이 같은 명령이 한 턴에 여럿이면 마지막 것만 남는다. 대상은 유닛(MOVE·TOWER), 출현 거점(BUILD), 강화 거점(UPGRADE), 변환 거점(RECODE), 탑(BURN), 도청 칸(TAP), 해독 대상 거점(KEY)이다. 예컨대 같은 유닛에게 MOVE와 TOWER를 함께 내면 뒤의 것만 남는다.\n\n### 3.3 발신 한도\n\n- 본진에는 한도가 없다. 위장 거점은 한 턴에 통신망을 타는 명령을 3개까지만 보낼 수 있다. 넷째부터는 `decoy cap`으로 거절된다.\n- 한 거점에 강화 명령은 한 번에 하나만 갈 수 있다(배달 중인 강화가 있으면 `UPGRADE busy`).\n\n### 3.4 비용과 환불\n\n- 비용은 패킷을 만들 때 치른다.\n- 실행 시점에 실패하면(대상 거점이 사라짐, 인구 초과, 도청 조건 불충족 등) 돌려받는다.\n- 15턴 안에 배달되지 못해 만료된 명령과, 받는 대상이 사라진 명령은 돌려받지 못한다. 단 암호책 교체의 사용 횟수는 돌려받는다.\n\n### 3.5 배달\n\n- 명령은 발신 거점에서 출발해 통신망(4.1절)을 따라 턴당 최대 2홉 움직인다.\n- 받는 대상의 칸을 덮는 내 구조물(반경 안이거나, 그 구조물의 연결선 위)에 닿으면 배달된다.\n- 발신 거점과 받는 대상이 서로 다른 통신 섬에 있으면 닿지 못하고 15턴 뒤 만료된다. 수신자를 덮는 섬의 거점에서 보내야 한다.\n- 고립된 유닛에게는 명령이 가지 않는다(MOVE는 실행 시점에 고립이면 무시된다).\n\n### 3.6 거절 사유\n\n거절된 명령은 다음 턴 `obs.invalid`에 사유 문자열로 온다.\n\n`malformed`, `<명령> bad sender`, `<명령> no unit`, `MOVE bad node`, `BUILD no base`, `BUILD bad type`, `BUILD bad at`, `BUILD pop full`, `BUILD base gone`, `TAP bad node`, `TAP no signal @n`, `TAP out of range @n`, `TAP dup @n`, `KEY bad`, `UPGRADE no base`, `UPGRADE max`, `UPGRADE busy`, `UPGRADE fail`, `RECODE no base`, `RECODE limit`, `RECODE gone`, `BURN no tower`, `<명령> decoy cap`, `<명령> gold`, `<명령> expired`, `unknown <명령>`, 그리고 중계탑 건설 실패 사유.\n\n## 4. 통신과 고립\n\n### 4.1 통신망\n\n- 구조물은 거점과 중계탑이다. 각 구조물은 반경 2칸에 전파를 낸다.\n- 두 구조물의 거리가 4칸 이하이면 연결된다. 연결된 두 구조물 사이의 최단 경로 위 칸에도 전파가 닿는다.\n- 거점을 포함하는 연결 성분이 통신망이다. 거점에 이어지지 않은 탑은 통신망이 아니다.\n- `obs.coverage`는 내 전파가 닿는 칸 목록이다.\n\n### 4.2 고립\n\n- 전파권 밖의 유닛은 고립(`iso: true`)이다.\n- 고립 유닛은 새 명령을 받지 못하고 마지막 명령만 이행한다.\n- 전투에서 고립 유닛은 받는 피해가 1.5배, 주는 피해가 0.5배다. 거점을 깎는 양은 줄지 않는다.\n- 이동 명령을 마친 고립 유닛은 스스로 가장 가까운 전파권으로 돌아온다. 적 거점 칸에 선 지상 유닛은 예외로 그 자리를 지킨다.\n- 고립 중에 본 것은 전파권에 돌아온 뒤에 관측에 반영된다.\n\n## 5. 유닛, 이동, 전투\n\n| 종류 | 값 | HP | 속도 | 시야 | 공격 | 인구 |\n|---|---:|---:|---:|---:|---:|---:|\n| SCOUT | 5 | 1 | 2 | 2 | 0 | 1 |\n| INF | 8 | 3 | 1 | 1 | 1 | 1 |\n| DRONE | 10 | 1 | 3 | 4 | 0 | 0 |\n\n- 인구 한도: 소형 15, 중형 30, 대형 40. 드론은 세지 않는다.\n- 유닛은 명령받은 목적지까지 최단 경로로 턴당 속도만큼 움직인다.\n- 적 전투 유닛이 있는 칸에 들어간 지상 유닛은 그 턴 더 움직이지 않는다. 드론은 막히지 않는다.\n- 드론은 구조물만 본다. 적 유닛을 보지 못한다.\n- 전투: 같은 칸에 양 팀 유닛이 있으면 각 팀의 공격력 합(고립 보정 뒤 내림)만큼 피해를 상대에게 준다. 피해는 HP가 낮은 유닛부터, 같으면 번호가 작은 유닛부터 채운다.\n- 중계탑은 지상 유닛이 선 칸에 짓는다. 거점 칸, 이미 탑이 있는 칸, 적 유닛이 있는 칸에는 짓지 못한다. 탑은 HP 5이고, 그 칸의 적 전투 유닛 한 기당 턴마다 1씩 깎인다.\n\n## 6. 거점, 포탑, 강화\n\n- 거점 기본 HP 60, 포탑 기본 화력 4.\n- 강화 한 단계마다 최대 HP와 현재 HP가 20, 포탑 화력이 3 오른다. 최대 5단계.\n- **포탑.** 매 턴 그 칸의 적 지상 유닛에게 `화력 × (1 − k/6)`의 피해를 HP가 낮은 순으로 나눠 준다. k는 7절의 해독 점수이며 6 이상이면 0이 된다.\n- **거점 공격.** 그 칸에 거점 주인 팀의 유닛이 하나도 없을 때, 적 전투 유닛 한 기당 턴마다 1씩 깎인다.\n- **회복.** 그 칸에 적 전투 유닛이 없고, 마지막으로 적 전투 유닛이 있었던 턴에서 5턴이 지났으면 턴마다 1 회복한다. 최대 HP를 넘지 않는다.\n- **HP 표시.** 적 거점의 HP는 `band` 1~3(위험·손상·온전)으로만 준다. 구간은 그 거점 최대 HP의 3등분이다. 강화 레벨은 주지 않는다.\n- 위장 거점이 부서지면 다음 턴 양 팀의 `obs.decoyDown`에 그 노드가 온다. 본진이 부서지면 경기가 끝난다.\n\n## 7. 암호책과 해독\n\n### 7.1 평문\n\n모든 명령은 세 낱말의 평문으로 바뀐다. 번호 낱말은 `'#'+번호`, 유닛 종류는 `'S'`·`'I'`·`'D'`다.\n\n| 명령 | 평문 |\n|---|---|\n| MOVE | `['MV', '#유닛', '#목적지']` |\n| BUILD | `['BD', '#결제거점', 종류]` |\n| TOWER | `['TW', '#유닛', 허수]` |\n| RECODE | `['RC', '#거점', 허수]` |\n| UPGRADE | `['UP', '#거점', 허수]` |\n| BURN | `['BN', '#탑노드', 허수]` |\n\n### 7.2 암호책\n\n- 거점마다 암호책이 있다. 낱말이 처음 쓰일 때 두 글자 부호가 정해지고 그 뒤로 바뀌지 않는다. 한 암호책 안에서 부호는 서로 겹치지 않는다. 다른 거점의 암호책과는 겹칠 수 있다.\n- 부호 글자는 `ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&*+-=?@` 68자에서 뽑는다.\n- 허수 부호는 매번 새로 뽑는다. 그 암호책에 이미 쓰인 부호와는 겹치지 않는다.\n- 명령은 **발신 거점**의 암호책으로 적힌다.\n\n### 7.3 인증 부호\n\n위장 거점이 보낸 명령에는 부호 두 개가 뒤에 더 붙어 모두 다섯 개가 된다. 넷째는 평문 첫 낱말(명령어)을, 다섯째는 평문 둘째 낱말(첫 값)을 **본진 암호책**으로 적은 부호다. 본진이 보낸 명령은 세 부호다.\n\n### 7.4 해독 제출과 점수\n\n- `KEY`의 `pairs`는 `{부호: 낱말}` 객체다(최대 200쌍). 예: `{'qA':'MV', 'wF':'#16'}`.\n- 한 적 거점에 대한 제출은 새로 낼 때마다 통째로 바뀐다.\n- 점수 k = (그 거점의 현재 암호책과 맞는 쌍의 수) − (맞지 않는 쌍의 수), 0 아래는 0이다.\n- 맞는지 여부는 알려주지 않는다. `obs.keys`는 내가 제출해 둔 내용만 보여 준다.\n- 포탑 피해의 줄어듦으로 k를 잴 수 있다. 포탑은 그 칸의 내 유닛들에게 정확히 `화력 × (1 − k/6)`을 나눠 주므로, 지난 턴 그 칸에 있던 내 유닛의 HP 감소 합(고립이면 1.5로 나눔)이 그 값이다. 다만 한 유닛이 받는 피해는 남은 HP를 넘지 않으므로 유닛이 쓰러진 턴에는 값이 작게 나오고, 같은 칸에 적 전투 유닛이 있던 턴에는 전투 피해가 섞인다. 이 두 경우를 뺀 턴으로 잰다.\n\n### 7.5 암호책 교체\n\n- 대상 거점의 암호책을 비우고 새로 시작한다. 한 팀이 경기당 3회까지, 비용은 20·40·60골드다.\n- **배포 유예 8턴.** 변환 뒤 8턴 동안 포탑은 새 암호책과 옛 암호책 가운데 점수가 높은 쪽으로 판별한다. 그 뒤에는 새 암호책만 쓴다.\n- 그 거점에 퍼져 있던 상대 도청기는 꺼진다(`taps[].off = 1`). 꺼진 도청기는 뿌리 칸에 다시 TAP을 내어 10골드에 켠다. 거리 조건은 없다.\n- 상대에게 변환 사실을 따로 알리지 않는다.\n\n## 8. 도청과 노획\n\n### 8.1 도청기 설치\n\n- 대상 칸에 적 전파가 닿아야 한다.\n- 내 유닛이 대상 칸이나 그 이웃에 있거나, 대상 칸이 내 전파권 안이어야 한다.\n- 대상 칸을 덮는 적 구조물 가운데 가장 가까운 것(같으면 노드 번호가 작은 것)이 뿌리가 된다. 그 구조물에 이미 내 도청기가 퍼져 있으면 거절된다.\n- 도청기는 5턴마다 적 통신망을 따라 한 홉씩, 뿌리에서 2홉까지 퍼진다.\n- 도청기는 붙은 구조물이 부서질 때만 사라진다. 사라지면 다음 턴 `obs.tapLost`에 온다. 상대는 도청기를 볼 수 없다.\n- `obs.taps[]`는 `{tower, root, off, inf:[{id, d}]}`이다. `id`는 감염된 구조물(`'B'+노드`는 거점, `'T'+번호`는 탑), `d`는 뿌리에서의 홉 수다.\n\n### 8.2 엿듣기\n\n- 적 패킷이 이번 턴 지나간 구조물 가운데 하나라도 내 도청기가 퍼져 있으면, 다음 턴 `obs.intercepts`에 한 건이 온다.\n- `{words, at_node, dist}`: `words`는 부호 3개 또는 5개, `at_node`는 들은 적 구조물의 노드, `dist`는 그 노드에서 발신 거점까지의 그래프 거리다.\n- 한 패킷은 한 번만 들린다.\n\n### 8.3 노획\n\n- 중계탑은 자기를 지나간 명령 가운데 최근 10턴 안의 것을 발신 거점마다 2건까지 기억한다. 발신 거점의 암호책이 100턴 늙을 때마다 1건씩 더 기억한다(나이는 암호책 교체 때 0이 된다).\n- 적 탑을 부수면 다음 턴 `obs.captured`에 `{node, records:[{turn, plain, head, head2}]}`가 온다. `plain`은 평문 낱말 배열(허수 자리는 빠짐), `head`와 `head2`는 앞의 두 부호, `turn`은 그 명령이 그 탑을 지난 턴이다. 발신 거점과 셋째 부호는 주지 않는다.\n- 내 탑을 `BURN`으로 부수면 노획되지 않는다. 소각 명령이 닿기 전에 탑이 부서지면 노획된다.\n\n## 9. 판정\n\n본진이 부서지지 않은 채 제한 턴(소형 350, 중형 450, 대형 600)에 이르면 다음 순서로 가린다.\n\n1. 점수 = (본진 HP ÷ 본진 최대 HP) + 0.05 × min(10, 상대 본진에 대한 k). 차이가 있으면 높은 쪽이 이긴다.\n2. 단, 두 팀의 min(10, k)가 같고 점수 차가 0.1 이하이면 1을 건너뛰고 본진의 남은 HP(절댓값)가 많은 쪽이 이긴다.\n3. 살아 있는 거점 수.\n4. 거점 HP 합.\n5. 점령한 자원지 수.\n6. 중계탑 수.\n7. 모두 같으면 무승부.\n\n## 10. ctx와 obs\n\n### 10.1 ctx\n\n| 필드 | 뜻 |\n|---|---|\n| `team` | 0 또는 1 |\n| `N` | 노드 수 |\n| `P` | 모든 수치(11절). 코드에서 상수를 쓰지 말고 이 값을 읽을 것 |\n| `nodes[n]` | 좌표. 본 적 없는 노드는 `null` |\n| `adj[n]` | 인접 노드 목록. 본 적 없는 노드는 `null` |\n| `type[n]` | `'PLAIN'`·`'RES'`·`'BASE'`. 본 적 없는 노드는 `null` |\n| `dist(a, b)` | 본 노드만으로 잰 홉 거리. 모르면 −1 |\n| `step(a, b)` | a에서 b로 가는 다음 노드 |\n| `rand()` | 시드 난수. 이것만 쓸 것 |\n| `mySlots` | 내 거점 후보 8곳 |\n| `myBases` | 세운 거점 |\n\n### 10.2 obs\n\n| 필드 | 형식 |\n|---|---|\n| `turn, team, gold, pop` | 수 |\n| `units[]` | `{id, type, hp, node, order:{k:'HOLD'\\|'MOVE', to?}, iso, carry}` |\n| `bases[]` | `{node, hp, maxHp, level, isHQ}` 내 거점 |\n| `towers[]` | `{id, node, hp}` 내 탑 |\n| `packets[]` | 배달 중인 내 명령 |\n| `taps[]` | 8.1절 |\n| `enemyUnits[]` | `{id, type, hp, node}` 지금 시야 안 |\n| `enemyBases[]` | `{node, band}` 지금 시야 안 |\n| `enemyTowers[]` | `{id, node, hp}` 지금 시야 안 |\n| `allEnemyBaseNodes[]` | 지금까지 확인한 적 거점 노드 |\n| `sense[]` | `{node, emit}` 내 유닛·구조물이 선 칸에 적 전파가 닿는가 |\n| `coverage[]` | 내 전파권 칸 |\n| `visible[]`, `visibleStruct[]` | 이번 턴 유닛을 보는 칸, 구조물을 보는 칸 |\n| `known[]`, `frontier[]` | 본 적 있는 칸, 그 가장자리 |\n| `res[]` | `{node, owner}` 본 자원지 |\n| `intercepts[]` | 8.2절 |\n| `captured[]` | 8.3절 |\n| `keys[]` | `{node, pairs}` 내가 제출해 둔 해독 |\n| `recode` | `{used, max, cost}` |\n| `tapLost[]` | 잃은 도청기 |\n| `decoyDown[]` | 부서진 위장 거점(양 팀 공개) |\n| `invalid[]` | 지난 턴 거절된 내 명령의 사유 |\n\n`terrain`, `rivers`, `mines`, `enemyMines`, `mineEv`는 규칙 창고의 흔적이며 비어 있거나 효과가 없다.\n\n## 11. 수치\n\n`ctx.P`에서 읽는다. 아래는 기본값이다.\n\n| 키 | 값 | 뜻 |\n|---|---:|---|\n| `A1`, `A2` | 2, 2 | 거점·탑 전파 반경 |\n| `A3` | 4 | 구조물 연결 거리 |\n| `A4` | 2 | 명령 속도(홉/턴) |\n| `TTL` | 15 | 명령 만료 턴 |\n| `DECOY_CAP` | 3 | 위장 거점 발신 한도 |\n| `AUTH_ON`, `AUTH_N` | 1, 2 | 인증 부호 사용과 개수 |\n| `GOLD0`, `INC`, `RESINC` | 30, 2, 1 | 시작 골드, 기본 수입, 자원지당 수입 |\n| `POP` | 15/30/40 | 인구 한도(맵별) |\n| `MAXTURN` | 350/450/600 | 제한 턴(맵별) |\n| `BASEHP` | 60 | 거점 기본 HP |\n| `TURRET_F0`, `TURRET_STEP` | 4, 3 | 포탑 기본 화력, 단계당 증가 |\n| `TURRET_K` | 6 | 포탑이 꺼지는 해독 점수 |\n| `HP_STEP`, `UP_MAX`, `UP_COST` | 20, 5, 20 | 강화 HP 증가, 최대 단계, 비용 계수(단계 제곱) |\n| `REGEN`, `REGEN_DELAY` | 1, 5 | 회복량, 회복 대기 턴 |\n| `HP_BAND` | 3 | 적 거점 HP 표시 구간 수 |\n| `TOWER_COST`, `TOWER_HP` | 4, 5 | 중계탑 |\n| `TAP_COST`, `TAP_REARM` | 5, 10 | 도청기, 재점등 |\n| `SPREAD_TURNS`, `TAP_DEPTH` | 5, 2 | 도청기 확산 간격, 깊이 |\n| `CAPTURE_N`, `CAPTURE_T`, `CAPTURE_AGE`, `CAPTURE_HEAD` | 2, 10, 100, 2 | 노획 |\n| `RECODE_COST`, `RECODE_STEP`, `RECODE_MAX`, `RECODE_GRACE` | 20, 20, 3, 8 | 암호책 교체 |\n| `ISO_DMG`, `ISO_ATK` | 1.5, 0.5 | 고립 보정 |\n| `SIEGE_HOLD` | 1 | 적 거점 칸의 고립 지상 유닛은 자리를 지킴 |\n| `JUDGE_K`, `JUDGE_KMAX`, `JUDGE_EPS` | 0.05, 10, 0.1 | 판정 |\n| `TURN_MS`, `TIMEOUTS` | 100, 5 | 시간 제한 |\n\n값이 0인 `MINE_ON`, `SWEEP_ON`, `EXPLORE`, `SIEGE_BONUS`와 지형 관련 키는 꺼진 규칙이다.\n\n## 12. 참고할 사실\n\n- 거점의 비밀은 본진의 위치와 본진 암호책 두 가지다. 위치는 도청 거리, 결제·출현 패턴, 인증 부호로 드러나고, 암호책은 도청·노획·인증 부호로 드러난다.\n- 해독 점수는 틀린 쌍을 빼므로, 확신하지 못하는 쌍을 내면 오히려 k가 줄 수 있다.\n- 명령은 발신 거점의 암호책으로 적히므로, 같은 명령어도 거점마다 부호가 다르다.\n- 인구가 한도에 차면 생산 명령은 실행 시점에 거절되고 비용을 돌려받는다.\n- 제한 턴 판정에서 해독 낱말은 본진 HP 비율과 같은 저울에 오른다. 한 낱말은 HP 비율 5%에 해당한다.\n","html":"<p>이 문서는 봇을 작성하는 사람과 AI를 위한 기술 명세다. 규칙의 취지와 경기 흐름은 규칙 안내서에 있고, 이 문서는 엔진이 실제로 하는 일을 빠짐없이 적는다. 규칙 안내서와 이 문서가 다르면 이 문서가 엔진과 같다.</p>\n<h2>0. 요약</h2>\n<ul>\n<li>봇은 자바스크립트 함수 본문이다. <code>setup(ctx)</code>와 <code>turn(obs, ctx)</code>를 가진 객체를 반환한다.</li>\n<li>매 턴 <code>turn</code>이 관측 <code>obs</code>를 받아 명령 배열을 반환한다. 한 턴의 시간 제한은 100ms이다.</li>\n<li>이기는 조건은 상대 본진의 HP를 0으로 만드는 것이다. 본진 칸의 포탑은 상대 암호책 해독(KEY)를 제출해야 약해진다.</li>\n<li>결정론적이다. 난수는 <code>ctx.rand()</code>만 쓴다. <code>Math.random</code>, 시간, 전역 상태를 쓰지 않는다.</li>\n</ul>\n<h2>1. 봇의 형태</h2>\n<pre><code class=\"language-js\">// 파일 전체가 함수 본문이다. 최상위 변수는 경기 동안 유지된다\nlet memory = {};\nreturn {\n  // 0턴에 한 번 호출된다. 내 슬롯 8곳 중 4곳과 본진을 고른다\n  setup(ctx) {\n    const S = ctx.mySlots;\n    return { bases: [S[0], S[2], S[4], S[6]], hq: S[4] };\n  },\n  // 매 턴 호출된다. 명령 객체의 배열을 반환한다\n  turn(obs, ctx) {\n    return [];\n  }\n};\n</code></pre>\n<ul>\n<li><code>setup</code>이 없거나 잘못된 값을 반환하면 슬롯 앞의 4곳에 거점을 세운다.</li>\n<li><code>setup</code> 시점에는 지도를 보지 못한다(<code>ctx.dist</code>는 −1, <code>ctx.nodes</code>는 <code>null</code>을 준다).</li>\n<li>예외를 던지면 즉시 실격패다. 턴마다 100ms를 넘기면 시간 초과로 세고, 5회를 넘기면 실격패다.</li>\n</ul>\n<h3>1.1 실행 환경</h3>\n<p>공식 경기에서 봇은 격리된 환경에서 실행된다.</p>\n<ul>\n<li>봇은 엔진과 다른 스레드의 별도 JavaScript 영역에서 돌아간다. 사용할 수 있는 것은 표준 내장 객체(<code>Math</code>, <code>JSON</code>, <code>Array</code>, <code>Map</code>, 형식화 배열 등)뿐이며, <code>require</code>, <code>process</code>, 파일, 네트워크, 타이머는 없다.</li>\n<li><code>eval</code>과 <code>new Function</code>처럼 문자열에서 코드를 만드는 기능은 막혀 있다.</li>\n<li><code>Math.random</code>은 팀마다 고정된 시드의 난수로 바뀐다. 같은 경기는 언제나 같게 재현된다. 따로 난수가 필요하면 <code>ctx.rand()</code>를 쓴다.</li>\n<li><code>obs</code>와 <code>ctx</code>는 매 호출 새로 만든 사본이다. 고쳐 써도 엔진에는 영향이 없다. <code>ctx.P</code>와 <code>ctx.type</code>은 얼어 있어, 고쳐 쓰려 하면 예외가 나고 실격패한다.</li>\n<li>반환값과 <code>guess</code>는 JSON으로 전달된다. 함수, <code>undefined</code>, <code>Map</code>, <code>Set</code>은 전달되지 않는다.</li>\n<li><code>console</code> 출력은 버려진다.</li>\n<li>한 번의 호출이 3초를 넘기면 실행을 끊고 실격패로 처리한다. 경기 전체에 걸친 비동기 작업(<code>Promise</code> 연쇄 등)도 그 호출의 시간에 포함된다.</li>\n<li>메모리는 봇 하나당 256MB로 제한된다.</li>\n</ul>\n<h2>2. 턴 진행 순서</h2>\n<p>한 턴은 아래 순서로 진행된다. 양 팀은 같은 순서를 동시에 겪는다.</p>\n<ol>\n<li><strong>관측 전달.</strong> 지난 턴 끝의 상태와 지난 턴에 생긴 사건(도청, 노획, 거절된 명령 등)을 <code>obs</code>로 준다.</li>\n<li><strong>명령 수집.</strong> <code>turn</code>을 호출한다. 명령을 검사하고, 받는 대상(아래 3.2절)마다 마지막 명령 하나만 남긴다.</li>\n<li><strong>패킷 생성.</strong> 발신 한도를 적용하고 비용을 치른다. 골드가 모자라면 그 명령은 거절된다.</li>\n<li><strong>통신과 도청.</strong> 패킷이 통신망을 턴당 최대 2홉 이동한다. 지나간 구조물에 적 도청기가 퍼져 있으면 도청된다. 중계탑은 지나간 명령을 기록한다.</li>\n<li><strong>실행.</strong> 목적지에 닿은 명령이 실행된다.</li>\n<li><strong>고립 판정.</strong> 전파권 밖의 유닛을 고립으로 표시한다.</li>\n<li><strong>이동.</strong> 유닛이 명령받은 목적지로 움직인다.</li>\n<li><strong>전투.</strong> 같은 칸의 양 팀 유닛이 싸우고, 거점 포탑이 쏜다.</li>\n<li><strong>구조물 공격.</strong> 거점과 중계탑이 깎이고, 부서진 탑은 노획된다. 거점 회복도 여기서 일어난다.</li>\n<li><strong>고립 재판정.</strong></li>\n<li><strong>자원지 점령, 수입, 적 거점 발견 기록, 도청기 확산.</strong></li>\n<li><strong>승패 판정.</strong> 본진이 부서졌으면 끝난다. 제한 턴이면 판정한다(9절).</li>\n</ol>\n<h2>3. 명령</h2>\n<h3>3.1 명령 형식</h3>\n<p>모든 명령은 <code>from</code>(발신 거점 노드)을 가진다. 발신 거점은 살아 있는 내 거점이어야 한다.</p>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>명령</th>\n<th>형식</th>\n<th align=\"right\">비용</th>\n<th>받는 곳</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>이동</td>\n<td><code>{c:&#39;MOVE&#39;, from, unit, to}</code></td>\n<td align=\"right\">0</td>\n<td>유닛</td>\n</tr>\n<tr>\n<td>생산</td>\n<td><code>{c:&#39;BUILD&#39;, from, base, at?, type:&#39;SCOUT&#39;|&#39;INF&#39;|&#39;DRONE&#39;}</code></td>\n<td align=\"right\">유닛 값</td>\n<td>출현 거점(<code>at</code>, 생략하면 <code>base</code>)</td>\n</tr>\n<tr>\n<td>중계탑</td>\n<td><code>{c:&#39;TOWER&#39;, from, unit}</code></td>\n<td align=\"right\">4</td>\n<td>유닛</td>\n</tr>\n<tr>\n<td>도청기</td>\n<td><code>{c:&#39;TAP&#39;, from, node}</code></td>\n<td align=\"right\">5 (재점등 10)</td>\n<td>즉시 실행</td>\n</tr>\n<tr>\n<td>해독 제출</td>\n<td><code>{c:&#39;KEY&#39;, from, base, pairs:{부호:&#39;낱말&#39;}}</code></td>\n<td align=\"right\">0</td>\n<td>즉시 실행</td>\n</tr>\n<tr>\n<td>암호책 교체</td>\n<td><code>{c:&#39;RECODE&#39;, from, base}</code></td>\n<td align=\"right\">20 + 20 × 사용 횟수</td>\n<td>대상 거점</td>\n</tr>\n<tr>\n<td>강화</td>\n<td><code>{c:&#39;UPGRADE&#39;, from, base}</code></td>\n<td align=\"right\">20 × (다음 단계)²</td>\n<td>대상 거점</td>\n</tr>\n<tr>\n<td>소각</td>\n<td><code>{c:&#39;BURN&#39;, from, tower}</code></td>\n<td align=\"right\">0</td>\n<td>대상 탑(<code>tower</code>는 탑의 노드 번호)</td>\n</tr>\n</tbody></table></div>\n<ul>\n<li><code>BUILD</code>의 <code>base</code>는 값을 치르는 거점, <code>at</code>은 유닛이 나올 거점이다. 둘 다 살아 있는 내 거점이어야 한다.</li>\n<li><code>TAP</code>과 <code>KEY</code>는 통신망을 타지 않는다. 보낸 거점에서 바로 실행되고, 도청되지 않으며, 발신 한도에도 세지 않는다.</li>\n</ul>\n<h3>3.2 같은 대상에 여러 명령</h3>\n<p>받는 대상이 같은 명령이 한 턴에 여럿이면 마지막 것만 남는다. 대상은 유닛(MOVE·TOWER), 출현 거점(BUILD), 강화 거점(UPGRADE), 변환 거점(RECODE), 탑(BURN), 도청 칸(TAP), 해독 대상 거점(KEY)이다. 예컨대 같은 유닛에게 MOVE와 TOWER를 함께 내면 뒤의 것만 남는다.</p>\n<h3>3.3 발신 한도</h3>\n<ul>\n<li>본진에는 한도가 없다. 위장 거점은 한 턴에 통신망을 타는 명령을 3개까지만 보낼 수 있다. 넷째부터는 <code>decoy cap</code>으로 거절된다.</li>\n<li>한 거점에 강화 명령은 한 번에 하나만 갈 수 있다(배달 중인 강화가 있으면 <code>UPGRADE busy</code>).</li>\n</ul>\n<h3>3.4 비용과 환불</h3>\n<ul>\n<li>비용은 패킷을 만들 때 치른다.</li>\n<li>실행 시점에 실패하면(대상 거점이 사라짐, 인구 초과, 도청 조건 불충족 등) 돌려받는다.</li>\n<li>15턴 안에 배달되지 못해 만료된 명령과, 받는 대상이 사라진 명령은 돌려받지 못한다. 단 암호책 교체의 사용 횟수는 돌려받는다.</li>\n</ul>\n<h3>3.5 배달</h3>\n<ul>\n<li>명령은 발신 거점에서 출발해 통신망(4.1절)을 따라 턴당 최대 2홉 움직인다.</li>\n<li>받는 대상의 칸을 덮는 내 구조물(반경 안이거나, 그 구조물의 연결선 위)에 닿으면 배달된다.</li>\n<li>발신 거점과 받는 대상이 서로 다른 통신 섬에 있으면 닿지 못하고 15턴 뒤 만료된다. 수신자를 덮는 섬의 거점에서 보내야 한다.</li>\n<li>고립된 유닛에게는 명령이 가지 않는다(MOVE는 실행 시점에 고립이면 무시된다).</li>\n</ul>\n<h3>3.6 거절 사유</h3>\n<p>거절된 명령은 다음 턴 <code>obs.invalid</code>에 사유 문자열로 온다.</p>\n<p><code>malformed</code>, <code>&lt;명령&gt; bad sender</code>, <code>&lt;명령&gt; no unit</code>, <code>MOVE bad node</code>, <code>BUILD no base</code>, <code>BUILD bad type</code>, <code>BUILD bad at</code>, <code>BUILD pop full</code>, <code>BUILD base gone</code>, <code>TAP bad node</code>, <code>TAP no signal @n</code>, <code>TAP out of range @n</code>, <code>TAP dup @n</code>, <code>KEY bad</code>, <code>UPGRADE no base</code>, <code>UPGRADE max</code>, <code>UPGRADE busy</code>, <code>UPGRADE fail</code>, <code>RECODE no base</code>, <code>RECODE limit</code>, <code>RECODE gone</code>, <code>BURN no tower</code>, <code>&lt;명령&gt; decoy cap</code>, <code>&lt;명령&gt; gold</code>, <code>&lt;명령&gt; expired</code>, <code>unknown &lt;명령&gt;</code>, 그리고 중계탑 건설 실패 사유.</p>\n<h2>4. 통신과 고립</h2>\n<h3>4.1 통신망</h3>\n<ul>\n<li>구조물은 거점과 중계탑이다. 각 구조물은 반경 2칸에 전파를 낸다.</li>\n<li>두 구조물의 거리가 4칸 이하이면 연결된다. 연결된 두 구조물 사이의 최단 경로 위 칸에도 전파가 닿는다.</li>\n<li>거점을 포함하는 연결 성분이 통신망이다. 거점에 이어지지 않은 탑은 통신망이 아니다.</li>\n<li><code>obs.coverage</code>는 내 전파가 닿는 칸 목록이다.</li>\n</ul>\n<h3>4.2 고립</h3>\n<ul>\n<li>전파권 밖의 유닛은 고립(<code>iso: true</code>)이다.</li>\n<li>고립 유닛은 새 명령을 받지 못하고 마지막 명령만 이행한다.</li>\n<li>전투에서 고립 유닛은 받는 피해가 1.5배, 주는 피해가 0.5배다. 거점을 깎는 양은 줄지 않는다.</li>\n<li>이동 명령을 마친 고립 유닛은 스스로 가장 가까운 전파권으로 돌아온다. 적 거점 칸에 선 지상 유닛은 예외로 그 자리를 지킨다.</li>\n<li>고립 중에 본 것은 전파권에 돌아온 뒤에 관측에 반영된다.</li>\n</ul>\n<h2>5. 유닛, 이동, 전투</h2>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>종류</th>\n<th align=\"right\">값</th>\n<th align=\"right\">HP</th>\n<th align=\"right\">속도</th>\n<th align=\"right\">시야</th>\n<th align=\"right\">공격</th>\n<th align=\"right\">인구</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>SCOUT</td>\n<td align=\"right\">5</td>\n<td align=\"right\">1</td>\n<td align=\"right\">2</td>\n<td align=\"right\">2</td>\n<td align=\"right\">0</td>\n<td align=\"right\">1</td>\n</tr>\n<tr>\n<td>INF</td>\n<td align=\"right\">8</td>\n<td align=\"right\">3</td>\n<td align=\"right\">1</td>\n<td align=\"right\">1</td>\n<td align=\"right\">1</td>\n<td align=\"right\">1</td>\n</tr>\n<tr>\n<td>DRONE</td>\n<td align=\"right\">10</td>\n<td align=\"right\">1</td>\n<td align=\"right\">3</td>\n<td align=\"right\">4</td>\n<td align=\"right\">0</td>\n<td align=\"right\">0</td>\n</tr>\n</tbody></table></div>\n<ul>\n<li>인구 한도: 소형 15, 중형 30, 대형 40. 드론은 세지 않는다.</li>\n<li>유닛은 명령받은 목적지까지 최단 경로로 턴당 속도만큼 움직인다.</li>\n<li>적 전투 유닛이 있는 칸에 들어간 지상 유닛은 그 턴 더 움직이지 않는다. 드론은 막히지 않는다.</li>\n<li>드론은 구조물만 본다. 적 유닛을 보지 못한다.</li>\n<li>전투: 같은 칸에 양 팀 유닛이 있으면 각 팀의 공격력 합(고립 보정 뒤 내림)만큼 피해를 상대에게 준다. 피해는 HP가 낮은 유닛부터, 같으면 번호가 작은 유닛부터 채운다.</li>\n<li>중계탑은 지상 유닛이 선 칸에 짓는다. 거점 칸, 이미 탑이 있는 칸, 적 유닛이 있는 칸에는 짓지 못한다. 탑은 HP 5이고, 그 칸의 적 전투 유닛 한 기당 턴마다 1씩 깎인다.</li>\n</ul>\n<h2>6. 거점, 포탑, 강화</h2>\n<ul>\n<li>거점 기본 HP 60, 포탑 기본 화력 4.</li>\n<li>강화 한 단계마다 최대 HP와 현재 HP가 20, 포탑 화력이 3 오른다. 최대 5단계.</li>\n<li><strong>포탑.</strong> 매 턴 그 칸의 적 지상 유닛에게 <code>화력 × (1 − k/6)</code>의 피해를 HP가 낮은 순으로 나눠 준다. k는 7절의 해독 점수이며 6 이상이면 0이 된다.</li>\n<li><strong>거점 공격.</strong> 그 칸에 거점 주인 팀의 유닛이 하나도 없을 때, 적 전투 유닛 한 기당 턴마다 1씩 깎인다.</li>\n<li><strong>회복.</strong> 그 칸에 적 전투 유닛이 없고, 마지막으로 적 전투 유닛이 있었던 턴에서 5턴이 지났으면 턴마다 1 회복한다. 최대 HP를 넘지 않는다.</li>\n<li><strong>HP 표시.</strong> 적 거점의 HP는 <code>band</code> 1~3(위험·손상·온전)으로만 준다. 구간은 그 거점 최대 HP의 3등분이다. 강화 레벨은 주지 않는다.</li>\n<li>위장 거점이 부서지면 다음 턴 양 팀의 <code>obs.decoyDown</code>에 그 노드가 온다. 본진이 부서지면 경기가 끝난다.</li>\n</ul>\n<h2>7. 암호책과 해독</h2>\n<h3>7.1 평문</h3>\n<p>모든 명령은 세 낱말의 평문으로 바뀐다. 번호 낱말은 <code>&#39;#&#39;+번호</code>, 유닛 종류는 <code>&#39;S&#39;</code>·<code>&#39;I&#39;</code>·<code>&#39;D&#39;</code>다.</p>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>명령</th>\n<th>평문</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>MOVE</td>\n<td><code>[&#39;MV&#39;, &#39;#유닛&#39;, &#39;#목적지&#39;]</code></td>\n</tr>\n<tr>\n<td>BUILD</td>\n<td><code>[&#39;BD&#39;, &#39;#결제거점&#39;, 종류]</code></td>\n</tr>\n<tr>\n<td>TOWER</td>\n<td><code>[&#39;TW&#39;, &#39;#유닛&#39;, 허수]</code></td>\n</tr>\n<tr>\n<td>RECODE</td>\n<td><code>[&#39;RC&#39;, &#39;#거점&#39;, 허수]</code></td>\n</tr>\n<tr>\n<td>UPGRADE</td>\n<td><code>[&#39;UP&#39;, &#39;#거점&#39;, 허수]</code></td>\n</tr>\n<tr>\n<td>BURN</td>\n<td><code>[&#39;BN&#39;, &#39;#탑노드&#39;, 허수]</code></td>\n</tr>\n</tbody></table></div>\n<h3>7.2 암호책</h3>\n<ul>\n<li>거점마다 암호책이 있다. 낱말이 처음 쓰일 때 두 글자 부호가 정해지고 그 뒤로 바뀌지 않는다. 한 암호책 안에서 부호는 서로 겹치지 않는다. 다른 거점의 암호책과는 겹칠 수 있다.</li>\n<li>부호 글자는 <code>ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&amp;*+-=?@</code> 68자에서 뽑는다.</li>\n<li>허수 부호는 매번 새로 뽑는다. 그 암호책에 이미 쓰인 부호와는 겹치지 않는다.</li>\n<li>명령은 <strong>발신 거점</strong>의 암호책으로 적힌다.</li>\n</ul>\n<h3>7.3 인증 부호</h3>\n<p>위장 거점이 보낸 명령에는 부호 두 개가 뒤에 더 붙어 모두 다섯 개가 된다. 넷째는 평문 첫 낱말(명령어)을, 다섯째는 평문 둘째 낱말(첫 값)을 <strong>본진 암호책</strong>으로 적은 부호다. 본진이 보낸 명령은 세 부호다.</p>\n<h3>7.4 해독 제출과 점수</h3>\n<ul>\n<li><code>KEY</code>의 <code>pairs</code>는 <code>{부호: 낱말}</code> 객체다(최대 200쌍). 예: <code>{&#39;qA&#39;:&#39;MV&#39;, &#39;wF&#39;:&#39;#16&#39;}</code>.</li>\n<li>한 적 거점에 대한 제출은 새로 낼 때마다 통째로 바뀐다.</li>\n<li>점수 k = (그 거점의 현재 암호책과 맞는 쌍의 수) − (맞지 않는 쌍의 수), 0 아래는 0이다.</li>\n<li>맞는지 여부는 알려주지 않는다. <code>obs.keys</code>는 내가 제출해 둔 내용만 보여 준다.</li>\n<li>포탑 피해의 줄어듦으로 k를 잴 수 있다. 포탑은 그 칸의 내 유닛들에게 정확히 <code>화력 × (1 − k/6)</code>을 나눠 주므로, 지난 턴 그 칸에 있던 내 유닛의 HP 감소 합(고립이면 1.5로 나눔)이 그 값이다. 다만 한 유닛이 받는 피해는 남은 HP를 넘지 않으므로 유닛이 쓰러진 턴에는 값이 작게 나오고, 같은 칸에 적 전투 유닛이 있던 턴에는 전투 피해가 섞인다. 이 두 경우를 뺀 턴으로 잰다.</li>\n</ul>\n<h3>7.5 암호책 교체</h3>\n<ul>\n<li>대상 거점의 암호책을 비우고 새로 시작한다. 한 팀이 경기당 3회까지, 비용은 20·40·60골드다.</li>\n<li><strong>배포 유예 8턴.</strong> 변환 뒤 8턴 동안 포탑은 새 암호책과 옛 암호책 가운데 점수가 높은 쪽으로 판별한다. 그 뒤에는 새 암호책만 쓴다.</li>\n<li>그 거점에 퍼져 있던 상대 도청기는 꺼진다(<code>taps[].off = 1</code>). 꺼진 도청기는 뿌리 칸에 다시 TAP을 내어 10골드에 켠다. 거리 조건은 없다.</li>\n<li>상대에게 변환 사실을 따로 알리지 않는다.</li>\n</ul>\n<h2>8. 도청과 노획</h2>\n<h3>8.1 도청기 설치</h3>\n<ul>\n<li>대상 칸에 적 전파가 닿아야 한다.</li>\n<li>내 유닛이 대상 칸이나 그 이웃에 있거나, 대상 칸이 내 전파권 안이어야 한다.</li>\n<li>대상 칸을 덮는 적 구조물 가운데 가장 가까운 것(같으면 노드 번호가 작은 것)이 뿌리가 된다. 그 구조물에 이미 내 도청기가 퍼져 있으면 거절된다.</li>\n<li>도청기는 5턴마다 적 통신망을 따라 한 홉씩, 뿌리에서 2홉까지 퍼진다.</li>\n<li>도청기는 붙은 구조물이 부서질 때만 사라진다. 사라지면 다음 턴 <code>obs.tapLost</code>에 온다. 상대는 도청기를 볼 수 없다.</li>\n<li><code>obs.taps[]</code>는 <code>{tower, root, off, inf:[{id, d}]}</code>이다. <code>id</code>는 감염된 구조물(<code>&#39;B&#39;+노드</code>는 거점, <code>&#39;T&#39;+번호</code>는 탑), <code>d</code>는 뿌리에서의 홉 수다.</li>\n</ul>\n<h3>8.2 엿듣기</h3>\n<ul>\n<li>적 패킷이 이번 턴 지나간 구조물 가운데 하나라도 내 도청기가 퍼져 있으면, 다음 턴 <code>obs.intercepts</code>에 한 건이 온다.</li>\n<li><code>{words, at_node, dist}</code>: <code>words</code>는 부호 3개 또는 5개, <code>at_node</code>는 들은 적 구조물의 노드, <code>dist</code>는 그 노드에서 발신 거점까지의 그래프 거리다.</li>\n<li>한 패킷은 한 번만 들린다.</li>\n</ul>\n<h3>8.3 노획</h3>\n<ul>\n<li>중계탑은 자기를 지나간 명령 가운데 최근 10턴 안의 것을 발신 거점마다 2건까지 기억한다. 발신 거점의 암호책이 100턴 늙을 때마다 1건씩 더 기억한다(나이는 암호책 교체 때 0이 된다).</li>\n<li>적 탑을 부수면 다음 턴 <code>obs.captured</code>에 <code>{node, records:[{turn, plain, head, head2}]}</code>가 온다. <code>plain</code>은 평문 낱말 배열(허수 자리는 빠짐), <code>head</code>와 <code>head2</code>는 앞의 두 부호, <code>turn</code>은 그 명령이 그 탑을 지난 턴이다. 발신 거점과 셋째 부호는 주지 않는다.</li>\n<li>내 탑을 <code>BURN</code>으로 부수면 노획되지 않는다. 소각 명령이 닿기 전에 탑이 부서지면 노획된다.</li>\n</ul>\n<h2>9. 판정</h2>\n<p>본진이 부서지지 않은 채 제한 턴(소형 350, 중형 450, 대형 600)에 이르면 다음 순서로 가린다.</p>\n<ol>\n<li>점수 = (본진 HP ÷ 본진 최대 HP) + 0.05 × min(10, 상대 본진에 대한 k). 차이가 있으면 높은 쪽이 이긴다.</li>\n<li>단, 두 팀의 min(10, k)가 같고 점수 차가 0.1 이하이면 1을 건너뛰고 본진의 남은 HP(절댓값)가 많은 쪽이 이긴다.</li>\n<li>살아 있는 거점 수.</li>\n<li>거점 HP 합.</li>\n<li>점령한 자원지 수.</li>\n<li>중계탑 수.</li>\n<li>모두 같으면 무승부.</li>\n</ol>\n<h2>10. ctx와 obs</h2>\n<h3>10.1 ctx</h3>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>필드</th>\n<th>뜻</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>team</code></td>\n<td>0 또는 1</td>\n</tr>\n<tr>\n<td><code>N</code></td>\n<td>노드 수</td>\n</tr>\n<tr>\n<td><code>P</code></td>\n<td>모든 수치(11절). 코드에서 상수를 쓰지 말고 이 값을 읽을 것</td>\n</tr>\n<tr>\n<td><code>nodes[n]</code></td>\n<td>좌표. 본 적 없는 노드는 <code>null</code></td>\n</tr>\n<tr>\n<td><code>adj[n]</code></td>\n<td>인접 노드 목록. 본 적 없는 노드는 <code>null</code></td>\n</tr>\n<tr>\n<td><code>type[n]</code></td>\n<td><code>&#39;PLAIN&#39;</code>·<code>&#39;RES&#39;</code>·<code>&#39;BASE&#39;</code>. 본 적 없는 노드는 <code>null</code></td>\n</tr>\n<tr>\n<td><code>dist(a, b)</code></td>\n<td>본 노드만으로 잰 홉 거리. 모르면 −1</td>\n</tr>\n<tr>\n<td><code>step(a, b)</code></td>\n<td>a에서 b로 가는 다음 노드</td>\n</tr>\n<tr>\n<td><code>rand()</code></td>\n<td>시드 난수. 이것만 쓸 것</td>\n</tr>\n<tr>\n<td><code>mySlots</code></td>\n<td>내 거점 후보 8곳</td>\n</tr>\n<tr>\n<td><code>myBases</code></td>\n<td>세운 거점</td>\n</tr>\n</tbody></table></div>\n<h3>10.2 obs</h3>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>필드</th>\n<th>형식</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>turn, team, gold, pop</code></td>\n<td>수</td>\n</tr>\n<tr>\n<td><code>units[]</code></td>\n<td><code>{id, type, hp, node, order:{k:&#39;HOLD&#39;|&#39;MOVE&#39;, to?}, iso, carry}</code></td>\n</tr>\n<tr>\n<td><code>bases[]</code></td>\n<td><code>{node, hp, maxHp, level, isHQ}</code> 내 거점</td>\n</tr>\n<tr>\n<td><code>towers[]</code></td>\n<td><code>{id, node, hp}</code> 내 탑</td>\n</tr>\n<tr>\n<td><code>packets[]</code></td>\n<td>배달 중인 내 명령</td>\n</tr>\n<tr>\n<td><code>taps[]</code></td>\n<td>8.1절</td>\n</tr>\n<tr>\n<td><code>enemyUnits[]</code></td>\n<td><code>{id, type, hp, node}</code> 지금 시야 안</td>\n</tr>\n<tr>\n<td><code>enemyBases[]</code></td>\n<td><code>{node, band}</code> 지금 시야 안</td>\n</tr>\n<tr>\n<td><code>enemyTowers[]</code></td>\n<td><code>{id, node, hp}</code> 지금 시야 안</td>\n</tr>\n<tr>\n<td><code>allEnemyBaseNodes[]</code></td>\n<td>지금까지 확인한 적 거점 노드</td>\n</tr>\n<tr>\n<td><code>sense[]</code></td>\n<td><code>{node, emit}</code> 내 유닛·구조물이 선 칸에 적 전파가 닿는가</td>\n</tr>\n<tr>\n<td><code>coverage[]</code></td>\n<td>내 전파권 칸</td>\n</tr>\n<tr>\n<td><code>visible[]</code>, <code>visibleStruct[]</code></td>\n<td>이번 턴 유닛을 보는 칸, 구조물을 보는 칸</td>\n</tr>\n<tr>\n<td><code>known[]</code>, <code>frontier[]</code></td>\n<td>본 적 있는 칸, 그 가장자리</td>\n</tr>\n<tr>\n<td><code>res[]</code></td>\n<td><code>{node, owner}</code> 본 자원지</td>\n</tr>\n<tr>\n<td><code>intercepts[]</code></td>\n<td>8.2절</td>\n</tr>\n<tr>\n<td><code>captured[]</code></td>\n<td>8.3절</td>\n</tr>\n<tr>\n<td><code>keys[]</code></td>\n<td><code>{node, pairs}</code> 내가 제출해 둔 해독</td>\n</tr>\n<tr>\n<td><code>recode</code></td>\n<td><code>{used, max, cost}</code></td>\n</tr>\n<tr>\n<td><code>tapLost[]</code></td>\n<td>잃은 도청기</td>\n</tr>\n<tr>\n<td><code>decoyDown[]</code></td>\n<td>부서진 위장 거점(양 팀 공개)</td>\n</tr>\n<tr>\n<td><code>invalid[]</code></td>\n<td>지난 턴 거절된 내 명령의 사유</td>\n</tr>\n</tbody></table></div>\n<p><code>terrain</code>, <code>rivers</code>, <code>mines</code>, <code>enemyMines</code>, <code>mineEv</code>는 규칙 창고의 흔적이며 비어 있거나 효과가 없다.</p>\n<h2>11. 수치</h2>\n<p><code>ctx.P</code>에서 읽는다. 아래는 기본값이다.</p>\n<div class=\"tablewrap\"><table class=\"grid\">\n<thead>\n<tr>\n<th>키</th>\n<th align=\"right\">값</th>\n<th>뜻</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>A1</code>, <code>A2</code></td>\n<td align=\"right\">2, 2</td>\n<td>거점·탑 전파 반경</td>\n</tr>\n<tr>\n<td><code>A3</code></td>\n<td align=\"right\">4</td>\n<td>구조물 연결 거리</td>\n</tr>\n<tr>\n<td><code>A4</code></td>\n<td align=\"right\">2</td>\n<td>명령 속도(홉/턴)</td>\n</tr>\n<tr>\n<td><code>TTL</code></td>\n<td align=\"right\">15</td>\n<td>명령 만료 턴</td>\n</tr>\n<tr>\n<td><code>DECOY_CAP</code></td>\n<td align=\"right\">3</td>\n<td>위장 거점 발신 한도</td>\n</tr>\n<tr>\n<td><code>AUTH_ON</code>, <code>AUTH_N</code></td>\n<td align=\"right\">1, 2</td>\n<td>인증 부호 사용과 개수</td>\n</tr>\n<tr>\n<td><code>GOLD0</code>, <code>INC</code>, <code>RESINC</code></td>\n<td align=\"right\">30, 2, 1</td>\n<td>시작 골드, 기본 수입, 자원지당 수입</td>\n</tr>\n<tr>\n<td><code>POP</code></td>\n<td align=\"right\">15/30/40</td>\n<td>인구 한도(맵별)</td>\n</tr>\n<tr>\n<td><code>MAXTURN</code></td>\n<td align=\"right\">350/450/600</td>\n<td>제한 턴(맵별)</td>\n</tr>\n<tr>\n<td><code>BASEHP</code></td>\n<td align=\"right\">60</td>\n<td>거점 기본 HP</td>\n</tr>\n<tr>\n<td><code>TURRET_F0</code>, <code>TURRET_STEP</code></td>\n<td align=\"right\">4, 3</td>\n<td>포탑 기본 화력, 단계당 증가</td>\n</tr>\n<tr>\n<td><code>TURRET_K</code></td>\n<td align=\"right\">6</td>\n<td>포탑이 꺼지는 해독 점수</td>\n</tr>\n<tr>\n<td><code>HP_STEP</code>, <code>UP_MAX</code>, <code>UP_COST</code></td>\n<td align=\"right\">20, 5, 20</td>\n<td>강화 HP 증가, 최대 단계, 비용 계수(단계 제곱)</td>\n</tr>\n<tr>\n<td><code>REGEN</code>, <code>REGEN_DELAY</code></td>\n<td align=\"right\">1, 5</td>\n<td>회복량, 회복 대기 턴</td>\n</tr>\n<tr>\n<td><code>HP_BAND</code></td>\n<td align=\"right\">3</td>\n<td>적 거점 HP 표시 구간 수</td>\n</tr>\n<tr>\n<td><code>TOWER_COST</code>, <code>TOWER_HP</code></td>\n<td align=\"right\">4, 5</td>\n<td>중계탑</td>\n</tr>\n<tr>\n<td><code>TAP_COST</code>, <code>TAP_REARM</code></td>\n<td align=\"right\">5, 10</td>\n<td>도청기, 재점등</td>\n</tr>\n<tr>\n<td><code>SPREAD_TURNS</code>, <code>TAP_DEPTH</code></td>\n<td align=\"right\">5, 2</td>\n<td>도청기 확산 간격, 깊이</td>\n</tr>\n<tr>\n<td><code>CAPTURE_N</code>, <code>CAPTURE_T</code>, <code>CAPTURE_AGE</code>, <code>CAPTURE_HEAD</code></td>\n<td align=\"right\">2, 10, 100, 2</td>\n<td>노획</td>\n</tr>\n<tr>\n<td><code>RECODE_COST</code>, <code>RECODE_STEP</code>, <code>RECODE_MAX</code>, <code>RECODE_GRACE</code></td>\n<td align=\"right\">20, 20, 3, 8</td>\n<td>암호책 교체</td>\n</tr>\n<tr>\n<td><code>ISO_DMG</code>, <code>ISO_ATK</code></td>\n<td align=\"right\">1.5, 0.5</td>\n<td>고립 보정</td>\n</tr>\n<tr>\n<td><code>SIEGE_HOLD</code></td>\n<td align=\"right\">1</td>\n<td>적 거점 칸의 고립 지상 유닛은 자리를 지킴</td>\n</tr>\n<tr>\n<td><code>JUDGE_K</code>, <code>JUDGE_KMAX</code>, <code>JUDGE_EPS</code></td>\n<td align=\"right\">0.05, 10, 0.1</td>\n<td>판정</td>\n</tr>\n<tr>\n<td><code>TURN_MS</code>, <code>TIMEOUTS</code></td>\n<td align=\"right\">100, 5</td>\n<td>시간 제한</td>\n</tr>\n</tbody></table></div>\n<p>값이 0인 <code>MINE_ON</code>, <code>SWEEP_ON</code>, <code>EXPLORE</code>, <code>SIEGE_BONUS</code>와 지형 관련 키는 꺼진 규칙이다.</p>\n<h2>12. 참고할 사실</h2>\n<ul>\n<li>거점의 비밀은 본진의 위치와 본진 암호책 두 가지다. 위치는 도청 거리, 결제·출현 패턴, 인증 부호로 드러나고, 암호책은 도청·노획·인증 부호로 드러난다.</li>\n<li>해독 점수는 틀린 쌍을 빼므로, 확신하지 못하는 쌍을 내면 오히려 k가 줄 수 있다.</li>\n<li>명령은 발신 거점의 암호책으로 적히므로, 같은 명령어도 거점마다 부호가 다르다.</li>\n<li>인구가 한도에 차면 생산 명령은 실행 시점에 거절되고 비용을 돌려받는다.</li>\n<li>제한 턴 판정에서 해독 낱말은 본진 HP 비율과 같은 저울에 오른다. 한 낱말은 HP 비율 5%에 해당한다.</li>\n</ul>\n"}};
+/*DOCS-END*/
+/* 내 봇 보관함: 이 브라우저의 localStorage에 둔다. 저장소를 쓸 수 없으면 이 탭이 열려 있는 동안만 남는다 */
+const STORE_KEY='irts.bots.v1';
+let STORE_OK=true;
+function loadStore(){ try{ const v=JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ STORE_OK=false; return []; } }
+let MY=loadStore();
+function saveStore(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(MY)); STORE_OK=true; }catch(e){ STORE_OK=false; } }
+const botList=()=>{ const o=Object.entries(BOTS).map(([k,v])=>[k,v]);
+  for(const b of MY) if(b.reg) o.push(['my:'+b.id,{name:'내 봇 · '+b.name,src:b.src}]);
+  return o; };
+
+/* ═══════════════ 4. 렌더러 ═══════════════ */
+const cv=$('#map'),cx=cv.getContext('2d');
+let view={mode:2,scale:1,ox:0,oy:0,showRadio:true,showLink:true};
+let CUR=null,FRAME=0,playing=false,playTimer=null;
+
+function fitView(){
+  if(!CUR)return;
+  BB=bbox(CUR.map);view.scale=1;view.ox=0;view.oy=0;draw();
+}
+let BB=null;
+function bbox(map){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const n of map.nodes){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);}
+  const w=x1-x0,h=y1-y0,pad=30;
+  const k=Math.min((cv.width-pad*2)/w,(cv.height-pad*2)/h);
+  return {x0,y0,k,dx:(cv.width-w*k)/2,dy:(cv.height-h*k)/2};
+}
+function proj(n){
+  const b=BB;
+  const x=b.dx+(n.x-b.x0)*b.k, y=b.dy+(n.y-b.y0)*b.k;
+  return [x*view.scale+view.ox, y*view.scale+view.oy];
+}
+/* 역장: 덮인 노드마다 원반을 합쳐 하나의 덩어리로 만들고,
+   같은 모양을 조금 줄여 도려내 테두리(경계선)를 얻는다 */
+const fieldA=document.createElement('canvas'), fieldC=document.createElement('canvas');
+let _mep={k:null,v:0};
+function meanEdgePx(map){
+  const key=map.seed+'#'+map.N+'#'+view.scale.toFixed(3);
+  if(_mep.k===key)return _mep.v;
+  let s=0;const e=map.edges;
+  for(let i=0;i<e.length;i+=Math.max(1,Math.floor(e.length/60))){
+    const [x1,y1]=proj(map.nodes[e[i][0]]),[x2,y2]=proj(map.nodes[e[i][1]]);
+    s+=Math.hypot(x2-x1,y2-y1);
+  }
+  const v=s/Math.ceil(e.length/Math.max(1,Math.floor(e.length/60)));
+  _mep={k:key,v};return v;
+}
+/* 합집합의 경계선만 남기는 방법:
+   원마다 테두리를 그린 뒤, 다른 원 안쪽에 들어간 테두리를 지운다.
+   겹친 자리에 내부 선이 남지 않아 역장이 하나의 윤곽으로 보인다. */
+function drawField(map,cov,R,color){
+  const W=cv.width,H=cv.height;
+  for(const c of [fieldA,fieldC]){if(c.width!==W||c.height!==H){c.width=W;c.height=H;}}
+  const a=fieldA.getContext('2d'), c=fieldC.getContext('2d');
+  const pts=[];
+  for(let n=0;n<map.N;n++)if(cov[n])pts.push(proj(map.nodes[n]));
+  if(!pts.length)return;
+  const w=Math.max(1.1,1.3*view.scale), g0=cx.globalAlpha;
+  // 덮인 노드의 원반과, 덮인 노드끼리 잇는 굵은 띠를 합쳐 빈틈 없는 면을 만든다
+  const prims=(g,rad)=>{
+    g.lineCap='round';g.lineJoin='round';
+    for(const p of pts){g.beginPath();g.arc(p[0],p[1],rad,0,7);g.fill();}
+    g.lineWidth=rad*2;g.beginPath();
+    for(const e of map.edges)if(cov[e[0]]&&cov[e[1]]){
+      const p1=proj(map.nodes[e[0]]),p2=proj(map.nodes[e[1]]);
+      g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);
+    }
+    g.stroke();
+  };
+  a.globalCompositeOperation='source-over';a.clearRect(0,0,W,H);
+  a.fillStyle='#fff';a.strokeStyle='#fff';prims(a,R);
+  // 같은 면을 조금 줄여 도려내면 바깥 윤곽만 남는다
+  c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.drawImage(fieldA,0,0);
+  c.globalCompositeOperation='destination-out';
+  c.fillStyle='#000';c.strokeStyle='#000';prims(c,Math.max(1,R-w));
+  a.globalCompositeOperation='source-in';a.fillStyle=color;a.fillRect(0,0,W,H);
+  c.globalCompositeOperation='source-in';c.fillStyle=color;c.fillRect(0,0,W,H);
+  cx.globalAlpha=0.075;cx.drawImage(fieldA,0,0);
+  cx.globalAlpha=0.62;cx.drawImage(fieldC,0,0);
+  cx.globalAlpha=g0;
+}
+function draw(){
+  const W=cv.width,H=cv.height;
+  cx.fillStyle='#060a0c';cx.fillRect(0,0,W,H);
+  if(!CUR){cx.fillStyle='#4a5d66';cx.font='500 22px "Chakra Petch",sans-serif';cx.textAlign='center';
+    cx.fillText('봇 두 개를 고르고 경기 실행을 누르세요',W/2,H/2);return;}
+  FRAME=clamp(FRAME,0,CUR.game.frames.length-1);
+  const map=CUR.map,f=CUR.game.frames[FRAME];
+  const mode=view.mode;
+  const visible=n=>mode===2?true:!!f.vis[mode][n];
+  const TC=['#39b9cc','#d98b3f'],TD=['#1d5f6a','#6d4620'];
+  // 전파권 — 노드마다 그리지 않고, 합쳐진 하나의 역장으로 그린다
+  if(view.showRadio){
+    const R=Math.max(10,meanEdgePx(map)*0.50);
+    for(const t of [0,1]){
+      if(mode!==2&&mode!==t)continue;
+      drawField(map,f.cov[t],R,t?'#d98b3f':'#39b9cc');
+    }
+  }
+  // 간선
+  cx.lineWidth=1;
+  for(const [a,b] of map.edges){
+    const vis=visible(a)||visible(b);
+    cx.strokeStyle=vis?'#1c272d':'#101619';
+    const [x1,y1]=proj(map.nodes[a]),[x2,y2]=proj(map.nodes[b]);
+    cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+  }
+  // 통신선
+  if(view.showLink){
+    for(const t of [0,1]){
+      if(mode!==2&&mode!==t)continue;
+      const S=[];
+      for(const b of f.bases[t])if(b[1]>0)S.push(b[0]);
+      for(const w of f.towers[t])S.push(w[1]);
+      cx.strokeStyle=TD[t];cx.lineWidth=1.6;cx.setLineDash([4,4]);
+      for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){
+        const d=map.D(S[i],S[j]);
+        if(d>=0&&d<=map.params.A3){
+          const [x1,y1]=proj(map.nodes[S[i]]),[x2,y2]=proj(map.nodes[S[j]]);
+          cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+        }
+      }
+      cx.setLineDash([]);
+    }
+  }
+  // 노드
+  const r=4.2*view.scale;
+  for(let n=0;n<map.N;n++){
+    const [x,y]=proj(map.nodes[n]),ty=map.type[n],vis=visible(n);
+    if(ty==='BASE')continue;
+    let col='#22303a';
+    if(ty==='RES'){
+      const oi=map.resNodes.indexOf(n),own=f.res[oi];
+      col=own<0?'#3c4a2f':(own===0?'#245a63':'#5c3b1c');
+    }
+    if(!vis)col='#121a1e';
+    cx.fillStyle=col;cx.beginPath();cx.arc(x,y,ty==='RES'?r*1.35:r,0,7);cx.fill();
+    if(ty==='RES'&&vis){cx.strokeStyle='#6d8a4d';cx.lineWidth=1;cx.stroke();}
+  }
+  // 중계탑
+  for(const t of [0,1])for(const w of f.towers[t]){
+    const [x,y]=proj(map.nodes[w[1]]);
+    const vis=mode===2||mode===t||f.vis[mode][w[1]];
+    if(!vis)continue;
+    cx.fillStyle=TC[t];
+    cx.beginPath();cx.moveTo(x,y-7*view.scale);cx.lineTo(x+6*view.scale,y+5*view.scale);cx.lineTo(x-6*view.scale,y+5*view.scale);cx.closePath();cx.fill();
+    const tapped=f.taps[1-t].find(p=>p[0]===w[0]);
+    if(tapped&&(mode===2||mode===1-t)){
+      cx.strokeStyle=tapped[2]?'#5d5566':'#bd63ab';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,10*view.scale,0,7);cx.stroke();
+    }
+  }
+  // 지뢰 (자기 팀 시점과 전체 시점에서만)
+  for(const t of [0,1])for(const n of (f.mines?f.mines[t]:[])){
+    if(!(mode===2||mode===t))continue;
+    const [x,y]=proj(map.nodes[n]),s=4*view.scale;
+    cx.strokeStyle=TC[t];cx.lineWidth=2;cx.beginPath();cx.moveTo(x-s,y-s);cx.lineTo(x+s,y+s);cx.moveTo(x+s,y-s);cx.lineTo(x-s,y+s);cx.stroke();
+  }
+  // 거점
+  for(const t of [0,1])for(const b of f.bases[t]){
+    const [x,y]=proj(map.nodes[b[0]]),s=9*view.scale;
+    const dead=b[1]<=0;
+    cx.save();cx.translate(x,y);cx.rotate(Math.PI/4);
+    cx.fillStyle=dead?'#20282c':TD[t];cx.fillRect(-s,-s,s*2,s*2);
+    cx.strokeStyle=dead?'#2b343a':TC[t];cx.lineWidth=2;cx.strokeRect(-s,-s,s*2,s*2);
+    cx.restore();
+    const showHQ=mode===2||mode===t;
+    if(showHQ&&b[2]&&!dead){cx.fillStyle=TC[t];cx.beginPath();cx.arc(x,y,3.4*view.scale,0,7);cx.fill();}
+    const btp=f.taps[1-t].find(p=>p[0]==='B'+b[0]);
+    if(!dead&&btp&&(mode===2||mode===1-t)){
+      cx.strokeStyle=btp[2]?'#5d5566':'#bd63ab';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,s*1.9,0,7);cx.stroke();}
+    if(!dead){
+      cx.fillStyle='#8fa3ab';cx.font=`400 ${9*view.scale}px "IBM Plex Mono",monospace`;cx.textAlign='center';
+      cx.fillText(b[1],x,y+s*2+10*view.scale);
+    }
+  }
+  // 유닛
+  for(const t of [0,1]){
+    const agg=new Map();
+    for(const u of f.units[t]){
+      const vis=mode===2||mode===t||f.vis[mode][u[3]];
+      if(!vis)continue;
+      const k=u[3];if(!agg.has(k))agg.set(k,{s:0,i:0,d:0,iso:0});
+      const a=agg.get(k);if(u[1]==='SCOUT')a.s++;else if(u[1]==='INF')a.i++;else a.d++;if(u[4])a.iso++;
+    }
+    for(const [node,a] of agg){
+      const [x,y]=proj(map.nodes[node]);
+      const off=t?6:-6;
+      const n=a.s+a.i+a.d;
+      cx.fillStyle=TC[t];
+      cx.beginPath();cx.arc(x+off*view.scale,y-9*view.scale,(3.2+Math.min(4,n*0.5))*view.scale,0,7);cx.fill();
+      if(a.iso){cx.strokeStyle='#cf5b4e';cx.lineWidth=1.5;cx.stroke();}
+      if(n>1){cx.fillStyle='#04191d';cx.font=`600 ${8*view.scale}px "IBM Plex Mono",monospace`;cx.textAlign='center';
+        cx.fillText(n,x+off*view.scale,y-6.4*view.scale);}
+    }
+  }
+  // 패킷
+  for(const t of [0,1]){
+    if(mode!==2&&mode!==t)continue;
+    const cnt=new Map();
+    for(const p of f.packets[t])cnt.set(p[0],(cnt.get(p[0])||0)+1);
+    for(const [node,c] of cnt){
+      const [x,y]=proj(map.nodes[node]);
+      cx.fillStyle=t?'#f0c08a':'#9fe6f0';
+      cx.beginPath();cx.arc(x,y+10*view.scale,2.4*view.scale,0,7);cx.fill();
+    }
+  }
+}
+/* 팬·줌 */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.offsetX,y:e.offsetY,ox:view.ox,oy:view.oy};cv.classList.add('drag');cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const s=cv.width/cv.clientWidth;
+  view.ox=drag.ox+(e.offsetX-drag.x)*s;view.oy=drag.oy+(e.offsetY-drag.y)*s;draw();});
+cv.addEventListener('pointerup',e=>{drag=null;cv.classList.remove('drag');});
+/* 노드 툴팁 — 중계탑·도청 장치 설치 여부를 가져다 대면 보여준다 */
+const tip=$('#tip');
+const teamTag=t=>`<span class="${t?'tb':'ta'}">${t?'B팀':'A팀'}</span>`;
+function nodeAt(px,py){
+  if(!CUR)return -1;
+  const map=CUR.map;let best=-1,bd=1e9;
+  for(let n=0;n<map.N;n++){
+    const [x,y]=proj(map.nodes[n]);const d=(x-px)*(x-px)+(y-py)*(y-py);
+    if(d<bd){bd=d;best=n;}
+  }
+  const lim=Math.pow(20*Math.max(.7,view.scale),2);
+  return bd<=lim?best:-1;
+}
+function tipHTML(n){
+  const f=CUR.game.frames[FRAME],map=CUR.map,mode=view.mode;
+  const seen=mode===2||!!f.vis[mode][n];
+  const ty=map.type[n]==='RES'?'자원지':map.type[n]==='BASE'?'거점':'평지';
+  const out=[`<div class="h">노드 ${n} · ${ty}</div>`];
+  if(map.type[n]==='RES'){
+    const own=f.res[map.resNodes.indexOf(n)];
+    out.push(`<div><span class="k">소유</span> ${seen?(own<0?'중립':teamTag(own)):'<span class="k">미확인</span>'}</div>`);
+  }
+  for(const t of [0,1]){
+    const b=f.bases[t].find(b=>b[0]===n);if(!b)continue;
+    const mine=mode===t;if(!(mode===2||mine||seen))continue;
+    const hq=(mode===2||mine)&&b[2]?' · <span class="tp">본진</span>':'';
+    out.push(`<hr><div><span class="k">거점</span> ${teamTag(t)} HP ${b[1]}/${map.params.BASEHP}${b[1]<=0?' · <span style="color:var(--bad)">파괴</span>':hq}</div>`);
+    const btap=f.taps[1-t].find(p=>p[0]==='B'+n);
+    if(btap&&b[1]>0&&(mode===2||mode===1-t))
+      out.push(`<div class="tp">${mode===2?'도청 '+teamTag(1-t):'내 도청'} · 심은 곳에서 ${btap[1]}홉</div>`);
+  }
+  for(const t of [0,1]){
+    const w=f.towers[t].find(w=>w[1]===n);if(!w)continue;
+    const mine=mode===t;if(!(mode===2||mine||seen))continue;
+    out.push(`<hr><div><span class="k">중계탑</span> ${w[0]} ${teamTag(t)} HP ${w[2]}/${map.params.TOWER_HP}</div>`);
+    const tap=f.taps[1-t].find(p=>p[0]===w[0]);
+    if(tap&&(mode===2||mode===1-t)){
+      out.push(`<div class="tp">${mode===2?'도청 '+teamTag(1-t):'내 도청'} · 심은 곳에서 ${tap[1]}홉</div>`);
+    }
+  }
+  for(const t of [0,1]){
+    const us=f.units[t].filter(u=>u[3]===n);if(!us.length)continue;
+    const mine=mode===t;if(!(mode===2||mine||seen))continue;
+    const sc=us.filter(u=>u[1]==='SCOUT').length,inf=us.filter(u=>u[1]==='INF').length,dr=us.filter(u=>u[1]==='DRONE').length,sw=us.filter(u=>u[1]==='SWEEPER').length,iso=us.filter(u=>u[4]).length;
+    out.push(`<hr><div><span class="k">유닛</span> ${teamTag(t)} 정찰 ${sc} · 보병 ${inf}`+(dr?` · 정찰 드론 ${dr}`:'')+(sw?` · 소해 드론 ${sw}`:'')+
+      (iso?` · <span style="color:var(--bad)">고립 ${iso}</span>`:'')+`</div>`);
+  }
+  if(mode!==2){
+    const cov=f.cov[mode][n]?'전파 도달':'전파 밖';
+    out.push(`<hr><div class="k">${seen?'시야 안':'시야 밖'} · ${cov}</div>`);
+  }
+  return out.join('');
+}
+cv.addEventListener('pointermove',e=>{
+  if(drag||!CUR){tip.hidden=true;return;}
+  const s=cv.width/cv.clientWidth;
+  const n=nodeAt(e.offsetX*s,e.offsetY*s);
+  if(n<0){tip.hidden=true;return;}
+  tip.innerHTML=tipHTML(n);tip.hidden=false;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=e.offsetX+16,y=e.offsetY+14;
+  if(x+w>cv.clientWidth-6)x=e.offsetX-w-14;
+  if(y+h>cv.clientHeight-6)y=Math.max(4,e.offsetY-h-12);
+  tip.style.left=x+'px';tip.style.top=y+'px';
+});
+cv.addEventListener('pointerleave',()=>{tip.hidden=true;});
+cv.addEventListener('wheel',e=>{e.preventDefault();const s=cv.width/cv.clientWidth;
+  const mx=e.offsetX*s,my=e.offsetY*s,k=e.deltaY<0?1.15:1/1.15;
+  const ns=clamp(view.scale*k,0.5,6);
+  view.ox=mx-(mx-view.ox)*(ns/view.scale);view.oy=my-(my-view.oy)*(ns/view.scale);
+  view.scale=ns;draw();},{passive:false});
+
+/* ═══════════════ 5. 대전 UI ═══════════════ */
+function fillBotSelects(){
+  const list=botList();
+  for(const id of ['#botA','#botB']){
+    const el=$(id),cur=el.value;
+    el.innerHTML=list.map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+    if(cur&&list.some(([k])=>k===cur))el.value=cur;
+  }
+  const box=$('#aBots');
+  const prev=new Set([...box.querySelectorAll('input:checked')].map(i=>i.value));
+  const first=!box.dataset.init; box.dataset.init='1';
+  // 처음에는 내 봇과 1티어만 고른다. 그 뒤로는 사용자가 고른 것을 유지하고, 새로 등록한 내 봇은 더한다
+  const on=k=>first?(k==='scarecrow'||k.startsWith('my:')):(prev.has(k)||(k.startsWith('my:')&&!box.querySelector(`input[value="${k}"]`)));
+  box.innerHTML=list.map(([k,v])=>`<label class="pick"><input type="checkbox" value="${k}" ${on(k)?'checked':''}> <span>${esc(v.name)}</span></label>`).join('');
+}
+function renderScore(){
+  if(!CUR){ $('#tA').innerHTML='<div class="nm"><i class="dot" style="background:var(--a)"></i>A팀</div><p class="muted" style="margin:6px 0 0">경기 전</p>';
+    $('#tB').innerHTML='<div class="nm"><i class="dot" style="background:var(--b)"></i>B팀</div><p class="muted" style="margin:6px 0 0">경기 전</p>';
+    $('#verdict').innerHTML=''; $('#log').innerHTML='<span class="muted">경기를 실행하면 도청·노획·공성 같은 사건이 턴 순서대로 쌓입니다.</span>'; return; }
+  const f=CUR.game.frames[FRAME],g=CUR.game;
+  for(const t of [0,1]){
+    const el=t?$('#tB'):$('#tA');
+    const hq=f.bases[t].find(b=>b[2]);
+    const alive=f.bases[t].filter(b=>b[1]>0).length;
+    const units=f.units[t].length;
+    const res=f.res.filter(o=>o===t).length;
+    const hidden=view.mode!==2&&view.mode!==t;
+    el.innerHTML=`<div class="nm"><i class="dot" style="background:${t?'var(--b)':'var(--a)'}"></i>${t?'B':'A'}팀 · ${CUR.names[t]}</div>
+    <dl><dt>골드</dt><dd>${f.gold[t]}</dd>
+    <dt>유닛</dt><dd>${units}</dd>
+    <dt>거점</dt><dd>${alive}/4</dd>
+    <dt>본진 HP</dt><dd>${hidden?'—':(hq?hq[1]:0)}</dd>
+    <dt>중계탑</dt><dd>${f.towers[t].length}</dd>
+    <dt>뚫은 구조물</dt><dd>${f.taps[t].length}</dd>
+    <dt>자원지</dt><dd>${res}</dd>
+    </dl>`;
+  }
+  const v=$('#verdict');
+  if(g.result){
+    const r=g.result;
+    v.innerHTML=`<div class="banner win"><b>${r.winner<0?'무승부':(r.winner===0?'A팀':'B팀')+' 승리'}</b> · ${r.reason} · ${r.turn}턴</div>`;
+  }else v.innerHTML='';
+}
+function renderLog(){
+  const g=CUR.game;
+  const ev=g.events.filter(e=>e.t<=CUR.game.frames[FRAME].t).slice(-120).reverse();
+  $('#log').innerHTML=ev.map(e=>`<div class="e ev-${e.kind}"><span class="t">${e.t}</span><span class="m">${e.msg}</span></div>`).join('')
+    ||'<span class="muted">아직 기록된 사건이 없습니다</span>';
+}
+function setFrame(i){
+  if(!CUR)return;
+  FRAME=clamp(i,0,CUR.game.frames.length-1);
+  $('#scrub').value=FRAME;
+  $('#turnlbl').textContent=CUR.game.frames[FRAME].t+' / '+CUR.game.P.MAXTURN;
+  draw();renderScore();renderLog();
+}
+function runMatch(){
+  const pk=$('#preset').value,seed=+$('#seed').value||0;
+  const a=$('#botA').value,b=$('#botB').value;
+  const list=Object.fromEntries(botList());
+  $('#runstat').textContent='맵 생성 중…';
+  $('#run').disabled=true;
+  setTimeout(()=>{
+    const t0=performance.now();
+    const map=genMap(seed,pk);
+    const g=new Game(map,[list[a],list[b]]);
+    g.run();
+    const ms=Math.round(performance.now()-t0);
+    CUR={map,game:g,names:[list[a].name,list[b].name]};
+    $('#scrub').max=g.frames.length-1;
+    FRAME=g.frames.length-1;fitView();setFrame(FRAME);
+    $('#runstat').innerHTML=`${PRESETS[pk].label} ${map.N}노드 · 간선 ${map.edges.length} · ${g.result?g.result.turn:0}턴 · <b>${ms}ms</b>`;
+    $('#run').disabled=false;
+  },10);
+}
+$('#run').onclick=runMatch;
+$('#reseed').onclick=()=>{$('#seed').value=(+$('#seed').value||0)+1;runMatch();};
+$('#scrub').oninput=e=>setFrame(+e.target.value);
+$('#play').onclick=()=>{
+  if(!CUR)return;
+  playing=!playing;
+  $('#play').textContent=playing?'정지':'재생';
+  if(playing){
+    if(FRAME>=CUR.game.frames.length-1)setFrame(0);
+    const tick=()=>{
+      if(!playing)return;
+      if(FRAME>=CUR.game.frames.length-1){playing=false;$('#play').textContent='재생';return;}
+      setFrame(FRAME+1);
+      playTimer=setTimeout(tick,Math.max(8,200/(+$('#speed').value)));
+    };tick();
+  }else clearTimeout(playTimer);
+};
+$$('.stagebar [data-view]').forEach(b=>b.onclick=()=>{
+  view.mode=+b.dataset.view;
+  $$('.stagebar [data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  draw();renderScore();
+});
+$('#tglRadio').onclick=e=>{view.showRadio=!view.showRadio;e.target.setAttribute('aria-pressed',view.showRadio);draw();};
+$('#tglLink').onclick=e=>{view.showLink=!view.showLink;e.target.setAttribute('aria-pressed',view.showLink);draw();};
+$('#tglFit').onclick=fitView;
+
+
+/* ═══════════════ 6-1. 레이팅 ═══════════════ */
+/* Bradley-Terry 최대우도. 순차 갱신하는 Elo와 달리 경기 순서에 영향받지 않고
+   전 경기를 한꺼번에 풀며, 강한 상대에게 진 것과 약한 상대에게 진 것을 구분한다.
+   무승부는 0.5승으로 분해하고, 1500에 묶는 약한 사전분포로 전승·전패 발산을 막는다. */
+function fitRating(names,W,prior){
+  prior=prior==null?1.0:prior;
+  const n=names.length, idx={}; names.forEach((k,i)=>idx[k]=i);
+  const SC=400/Math.LN10;
+  const win=new Float64Array(n), N=[];
+  for(let i=0;i<n;i++)N.push(new Float64Array(n));
+  for(const a of names)for(const b of names){
+    if(a===b)continue;
+    const c=W[a]&&W[a][b];if(!c)continue;
+    const i=idx[a],j=idx[b];
+    win[i]+=c.w+0.5*c.d; N[i][j]+=c.w+c.l+c.d;
+  }
+  let p=new Float64Array(n).fill(1);
+  for(let it=0;it<2000;it++){
+    const q=new Float64Array(n);
+    for(let i=0;i<n;i++){
+      let den=prior/(p[i]+1);
+      for(let j=0;j<n;j++) if(N[i][j]) den+=N[i][j]/(p[i]+p[j]);
+      q[i]=(win[i]+prior/2)/den;
+    }
+    let gm=0;for(let i=0;i<n;i++)gm+=Math.log(q[i]);gm=Math.exp(gm/n);
+    let diff=0;
+    for(let i=0;i<n;i++){const v=q[i]/gm;diff=Math.max(diff,Math.abs(v-p[i]));p[i]=v;}
+    if(diff<1e-12)break;
+  }
+  const R={};for(let i=0;i<n;i++)R[names[i]]=1500+SC*Math.log(p[i]);
+  let d;
+  if(names.indexOf('scarecrow')>=0) d=1000-R['scarecrow'];
+  else{let m=0;for(const k of names)m+=R[k];d=1500-m/n;}
+  for(const k of names)R[k]+=d;
+  return R;
+}
+const expScore=(a,b)=>1/(1+Math.pow(10,(b-a)/400));
+
+/* ═══════════════ 6. 아레나 ═══════════════ */
+let arenaStop=false;
+$('#aStop').onclick=()=>{arenaStop=true;};
+$('#aRun').onclick=()=>{
+  const sel=[...$$('#aBots input:checked')].map(i=>i.value);
+  if(sel.length<2){$('#aStat').textContent='봇을 2개 이상 선택하세요.';return;}
+  const SEEDS=5,choice=$('#aPreset').value,sizes=['small','medium','large'];
+  const list=Object.fromEntries(botList());
+  // 시드와 맵 크기는 실행할 때마다 새로 뽑는다. 한 시드에서는 두 봇이 같은 맵에서 자리를 바꿔 한 번씩 둔다
+  const plan=[];
+  while(plan.length<SEEDS){ const seed=1+Math.floor(Math.random()*99999); if(plan.some(x=>x.seed===seed))continue;
+    plan.push({seed,pk:choice==='random'?sizes[Math.floor(Math.random()*3)]:choice}); }
+  const jobs=[];
+  for(let i=0;i<sel.length;i++)for(let j=0;j<sel.length;j++){
+    if(i===j)continue;
+    for(const x of plan)jobs.push({a:sel[i],b:sel[j],seed:x.seed,pk:x.pk});
+  }
+  const W={},reason={},guess={hit:0,tot:0};
+  for(const k of sel){W[k]={};for(const k2 of sel)W[k][k2]={w:0,l:0,d:0};}
+  arenaStop=false;let done=0;const t0=performance.now();
+  const mapCache=new Map();
+  const step=()=>{
+    if(arenaStop||done>=jobs.length){finishArena();return;}
+    const batchEnd=Math.min(jobs.length,done+1);
+    for(;done<batchEnd;done++){
+      const job=jobs[done];
+      const ck=job.pk+'#'+job.seed;
+      if(!mapCache.has(ck))mapCache.set(ck,genMap(job.seed,job.pk));
+      const map=mapCache.get(ck);
+      const g=new Game(map,[list[job.a],list[job.b]]);
+      const r=g.run();
+      reason[r.reason]=(reason[r.reason]||0)+1;
+      if(r.winner===0){W[job.a][job.b].w++;W[job.b][job.a].l++;}
+      else if(r.winner===1){W[job.b][job.a].w++;W[job.a][job.b].l++;}
+      else {W[job.a][job.b].d++;W[job.b][job.a].d++;}
+      for(const t of [0,1]){
+        if(g.guesses[t]!=null){guess.tot++;
+          const hq=g.teams[1-t].bases.find(b=>b.hq);
+          if(hq&&hq.node===g.guesses[t])guess.hit++;}
+      }
+    }
+    $('#aBar').style.width=(done/jobs.length*100).toFixed(1)+'%';
+    $('#aStat').textContent=`${done} / ${jobs.length} 경기`;
+    setTimeout(step,0);
+  };
+  const finishArena=()=>{
+    const ms=Math.round(performance.now()-t0);
+    $('#aStat').innerHTML=`${done}경기 완료 · ${(ms/1000).toFixed(1)}초 · 경기당 ${(ms/Math.max(1,done)).toFixed(0)}ms<br>맵: `+plan.map(x=>`${PRESETS[x.pk].label} #${x.seed}`).join(', ');
+    const R=fitRating(sel,W);
+    const order=sel.slice().sort((x,y)=>R[y]-R[x]);
+    let h='<table class="grid"><tr><th>봇</th><th>레이팅</th>'+order.map(s=>`<th>${list[s].name}</th>`).join('')+'<th>종합</th></tr>';
+    for(const a of order){
+      let tw=0,tl=0,td=0;
+      h+=`<tr><td>${list[a].name}</td><td><b>${Math.round(R[a])}</b></td>`;
+      for(const b of order){
+        if(a===b){h+='<td style="color:var(--ink3)">—</td>';continue;}
+        const c=W[a][b],n=c.w+c.l+c.d;tw+=c.w;tl+=c.l;td+=c.d;
+        const p=n?Math.round((c.w+0.5*c.d)/n*100):0;
+        const col=p>=60?'var(--good)':p<=40?'var(--bad)':'var(--ink)';
+        h+=`<td style="color:${col}">${p}%<span style="color:var(--ink3)"> ${c.w}-${c.l}-${c.d}</span></td>`;
+      }
+      const n=tw+tl+td,p=n?Math.round((tw+0.5*td)/n*100):0;
+      h+=`<td><b>${p}%</b></td></tr>`;
+    }
+    h+='</table>';
+    if(order.length>1){
+      const a=order[0],b=order[1],gap=Math.round(R[a]-R[b]);
+      h+=`<p class="muted" style="margin-top:8px">레이팅은 Bradley-Terry 최대우도로 전 경기를 한꺼번에 풀어 구합니다. 400점 차이는 기대 승률 91%를 뜻합니다.
+      ${list[a].name}는 ${list[b].name}보다 ${gap}점 높아 기대 승률 ${Math.round(expScore(R[a],R[b])*100)}%입니다.
+      1티어 허수아비가 참가하면 1000점에 고정하고, 없으면 참가자 평균을 1500점으로 둡니다. 경기 수가 적으면 100점 안팎은 오차입니다.</p>`;
+    }
+    $('#aMatrix').innerHTML=h;
+    let m='<table class="grid"><tr><th>항목</th><th>값</th></tr>';
+    for(const [k,v] of Object.entries(reason))m+=`<tr><td>${k}</td><td>${v} (${Math.round(v/Math.max(1,done)*100)}%)</td></tr>`;
+    m+=`<tr><td>본진 추정 적중률 (무작위 25%)</td><td>${guess.tot?Math.round(guess.hit/guess.tot*100):'—'}% · ${guess.hit}/${guess.tot}</td></tr>`;
+    m+='</table><p class="muted" style="margin-top:8px">적중률이 25%에 가까우면 상대 봇이 명령 흐름만으로 본진을 특정하지 못하고 있다는 뜻입니다.</p>';
+    $('#aMeta').innerHTML=m;
+  };
+  $('#aStat').textContent='0 / '+jobs.length+' 경기';
+  setTimeout(step,0);
+};
+
+/* ═══════════════ 7. 봇 편집 ═══════════════ */
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let EDIT_ID=null;          // 편집기에 열린 저장본 (없으면 아직 저장하지 않은 새 봇)
+let ASK=null;              // 목록에서 확인을 기다리는 동작 {id, kind:'del'|'ren'}
+const newId=()=>Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+const fmtTime=t=>{ const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function status(msg,kind){ $('#codeStat').innerHTML=kind?`<span style="color:var(--${kind})">${msg}</span>`:msg; }
+function compileCheck(src){
+  const b=(new Function('"use strict";'+src))();
+  if(!b||typeof b.turn!=='function') throw new Error('turn(obs, ctx) 함수를 가진 객체를 돌려주지 않습니다');
+}
+function nameTaken(name,exceptId){ return MY.some(b=>b.id!==exceptId&&b.name===name); }
+function nextName(){ let i=MY.length+1; while(nameTaken('내 봇 '+i)) i++; return '내 봇 '+i; }
+function afterChange(){ saveStore(); renderMyList(); fillBotSelects(); }
+
+function saveCurrent(){
+  const src=$('#code').value;
+  let name=$('#botName').value.trim()||nextName();
+  if(!src.trim()){ status('저장할 소스가 없습니다. 편집기에 봇 코드를 넣어 주세요.','bad'); return null; }
+  if(nameTaken(name,EDIT_ID)){ status(`"${esc(name)}" 이름을 이미 다른 봇이 쓰고 있습니다. 이름을 바꿔 주세요.`,'bad'); return null; }
+  let b=MY.find(x=>x.id===EDIT_ID);
+  if(!b){ b={id:newId(),name,src,reg:false,t:Date.now()}; MY.unshift(b); EDIT_ID=b.id; }
+  else { b.name=name; b.src=src; b.t=Date.now(); }
+  $('#botName').value=name;
+  let note='';
+  if(b.reg){ try{ compileCheck(src); note=' 등록된 봇이라 실험실과 연속 대전에도 새 소스가 쓰입니다.'; }
+    catch(e){ b.reg=false; note=` 소스에 오류가 있어 등록을 풀었습니다: ${esc(e.message||e)}`; } }
+  afterChange();
+  status(`"${esc(name)}"을(를) 저장했습니다.`+note, note.includes('오류')?'warn':'good');
+  return b;
+}
+function loadBot(id){
+  const b=MY.find(x=>x.id===id); if(!b) return;
+  EDIT_ID=b.id; $('#botName').value=b.name; $('#code').value=b.src; ASK=null; renderMyList();
+  status(`"${esc(b.name)}"을(를) 불러왔습니다.`);
+}
+function renderMyList(){
+  const box=$('#myList');
+  if(!MY.length){ box.innerHTML='<p class="muted">아직 저장한 봇이 없습니다. 왼쪽 편집기에 소스를 넣고 저장하세요.</p>'; return; }
+  box.innerHTML=MY.map(b=>{
+    const cur=b.id===EDIT_ID;
+    let act;
+    if(ASK&&ASK.id===b.id&&ASK.kind==='del')
+      act=`<span class="ask">삭제할까요?</span><button class="ghost danger" data-a="delok" data-id="${b.id}">삭제</button><button class="ghost" data-a="cancel">취소</button>`;
+    else if(ASK&&ASK.id===b.id&&ASK.kind==='ren')
+      act=`<input type="text" class="renin" id="ren-${b.id}" value="${esc(b.name)}" maxlength="40" aria-label="새 이름"><button class="ghost" data-a="renok" data-id="${b.id}">확인</button><button class="ghost" data-a="cancel">취소</button>`;
+    else
+      act=`<button class="ghost" data-a="load" data-id="${b.id}">불러오기</button><button class="ghost" data-a="ren" data-id="${b.id}">이름 변경</button><button class="ghost" data-a="del" data-id="${b.id}">삭제</button>`+
+          (b.reg?`<button class="ghost" data-a="unreg" data-id="${b.id}">등록 해제</button>`:'');
+    return `<div class="mybot${cur?' cur':''}">
+      <div class="mytop"><span class="myname">${esc(b.name)}</span>${b.reg?'<span class="chip">등록됨</span>':''}${cur?'<span class="chip dim">편집 중</span>':''}<span class="mytime">${fmtTime(b.t)}</span></div>
+      <div class="row myact">${act}</div></div>`;
+  }).join('');
+  const ri=ASK&&ASK.kind==='ren'&&$('#ren-'+ASK.id); if(ri){ ri.focus(); ri.select(); }
+}
+$('#myList').onclick=e=>{
+  const btn=e.target.closest('button[data-a]'); if(!btn) return;
+  const id=btn.dataset.id, a=btn.dataset.a, b=MY.find(x=>x.id===id);
+  if(a==='load') loadBot(id);
+  else if(a==='del'){ ASK={id,kind:'del'}; renderMyList(); }
+  else if(a==='ren'){ ASK={id,kind:'ren'}; renderMyList(); }
+  else if(a==='cancel'){ ASK=null; renderMyList(); }
+  else if(a==='delok'&&b){ MY=MY.filter(x=>x.id!==id); ASK=null; if(EDIT_ID===id){ EDIT_ID=null; }
+    afterChange(); status(`"${esc(b.name)}"을(를) 삭제했습니다.`+(EDIT_ID===null&&$('#code').value?' 편집기의 소스는 저장하지 않은 새 봇으로 남아 있습니다.':'')); }
+  else if(a==='renok'&&b){ const nm=$('#ren-'+id).value.trim();
+    if(!nm){ status('이름을 비워 둘 수 없습니다.','bad'); return; }
+    if(nameTaken(nm,id)){ status(`"${esc(nm)}" 이름을 이미 다른 봇이 쓰고 있습니다.`,'bad'); return; }
+    const old=b.name; b.name=nm; ASK=null; if(EDIT_ID===id) $('#botName').value=nm; afterChange(); status(`"${esc(old)}"의 이름을 "${esc(nm)}"(으)로 바꿨습니다.`,'good'); }
+  else if(a==='unreg'&&b){ b.reg=false; afterChange(); status(`"${esc(b.name)}"의 등록을 해제했습니다. 저장본은 남아 있습니다.`); }
+};
+$('#myList').addEventListener('keydown',e=>{
+  if(!e.target.classList.contains('renin')) return;
+  if(e.key==='Enter'){ const ok=$('#myList').querySelector('button[data-a="renok"]'); ok&&ok.click(); }
+  if(e.key==='Escape'){ ASK=null; renderMyList(); }
+});
+$('#newBot').onclick=()=>{ EDIT_ID=null; ASK=null; $('#botName').value=''; $('#code').value=''; renderMyList(); status('새 봇을 시작합니다. 소스를 넣고 저장하세요.'); $('#code').focus(); };
+$('#saveBot').onclick=()=>{ saveCurrent(); };
+$('#regBot').onclick=()=>{
+  try{ compileCheck($('#code').value); }
+  catch(e){ status('등록하지 못했습니다. 소스를 실행해 보니 오류가 납니다: '+esc(e.message||e),'bad'); return; }
+  const b=saveCurrent(); if(!b) return;
+  b.reg=true; afterChange();
+  $('#botA').value='my:'+b.id;
+  status(`"${esc(b.name)}"을(를) 등록했습니다. 실험실의 A팀으로 골라 두었습니다.`,'good');
+};
+$('#fileIn').onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ EDIT_ID=null; ASK=null; $('#code').value=String(r.result); $('#botName').value=f.name.replace(/\.(js|txt)$/i,'').slice(0,40); renderMyList();
+    status(`${esc(f.name)}을(를) 편집기로 가져왔습니다. 아직 저장하지 않았습니다.`); e.target.value=''; };
+  r.onerror=()=>status('파일을 읽지 못했습니다.','bad');
+  r.readAsText(f);
+};
+
+/* ═══════════════ 8. 규칙 탭 ═══════════════ */
+let DOC_CUR='player';
+function showDoc(k){
+  DOC_CUR=k;
+  $$('[data-doc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.doc===k));
+  $('#docBody').innerHTML=(DOCS[k]&&DOCS[k].html)||'<p class="muted">문서를 불러오지 못했습니다.</p>';
+  $('#specTools').hidden=k!=='spec';
+  $('#docNote').textContent=k==='spec'?'봇을 만들 때 기준이 되는 정밀 명세입니다. 규칙 안내와 다르게 읽히는 곳이 있으면 이 명세가 기준입니다. AI에게 봇을 만들게 할 때에는 이 파일을 그대로 건네면 됩니다.':'';
+}
+$$('[data-doc]').forEach(b=>b.onclick=()=>showDoc(b.dataset.doc));
+// 내려받기: claude.ai 아티팩트 안에서는 downloads 기능을 쓰고, 일반 웹사이트에서는 브라우저 내려받기를 쓴다
+let DL=null;
+try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(x=>{DL=x;}).catch(()=>{}); }catch(e){}
+$('#dlSpec').onclick=async()=>{
+  const note=t=>{ $('#docNote').textContent=t; };
+  if(DL){
+    try{ await DL.save({filename:'BOT-SPEC.md',data:DOCS.spec.md}); note('BOT-SPEC.md를 저장했습니다.'); }
+    catch(e){ note(e&&e.code==='declined'?'내려받기를 취소했습니다.':'이 화면에서는 파일을 저장할 수 없습니다. 내용 복사를 쓰세요.'); }
+    return;
+  }
+  try{
+    const url=URL.createObjectURL(new Blob([DOCS.spec.md],{type:'text/markdown;charset=utf-8'}));
+    const a=document.createElement('a'); a.href=url; a.download='BOT-SPEC.md'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    note('BOT-SPEC.md를 내려받습니다. 파일이 받아지지 않으면 내용 복사를 쓰세요.');
+  }catch(e){ note('이 환경에서는 파일을 내려받을 수 없습니다. 내용 복사를 쓰세요.'); }
+};
+$('#cpSpec').onclick=()=>{
+  const done=()=>{ $('#docNote').textContent='BOT-SPEC.md 내용을 클립보드에 복사했습니다.'; };
+  const fallback=()=>{ const t=document.createElement('textarea'); t.value=DOCS.spec.md; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} t.remove();
+    $('#docNote').textContent=ok?'BOT-SPEC.md 내용을 클립보드에 복사했습니다.':'복사하지 못했습니다. 명세 본문을 직접 선택해 복사하세요.'; };
+  try{ navigator.clipboard.writeText(DOCS.spec.md).then(done,fallback); }catch(e){ fallback(); }
+};
+
+/* ═══════════════ 9. 탭 ═══════════════ */
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{
+  $$('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('section.pane').forEach(p=>p.hidden=true);
+  $('#'+b.getAttribute('aria-controls')).hidden=false;
+  if(b.id==='tab-match')draw();
+});
+
+/* ═══════════════ 10. 기동 ═══════════════ */
+function boot(){
+  fillBotSelects();
+  const mine=MY.find(b=>b.reg);
+  $('#botA').value=mine?'my:'+mine.id:'scarecrow'; $('#botB').value='scarecrow';
+  renderMyList(); showDoc('player'); renderScore();
+  if(!STORE_OK) $('#storeNote').textContent='이 브라우저에서는 저장소를 쓸 수 없습니다. 저장한 봇은 이 탭을 닫으면 사라집니다.';
+  draw();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(boot);else boot();
+window.addEventListener('resize',()=>draw());
+</script>
