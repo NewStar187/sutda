@@ -58,15 +58,25 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @keyframes pulse{to{box-shadow:0 0 0 4px #ffd34d,0 0 6px #ffd34d}}
 .seat.out .cards{opacity:.35;filter:grayscale(1)}.seat.out .plate{background:#cfc6ac;color:#5d523d}
 .say{position:absolute;top:-25px;left:50%;transform:translateX(-50%);background:#2b1c10;color:#ffe9b0;font:15px/1 var(--num);padding:5px 9px 4px;border-radius:4px}
-.hand{font:19px/1 var(--num);color:#fff;background:var(--red);padding:5px 10px 4px;border-radius:4px;position:absolute;top:calc(var(--w)*1.628 - 22px);z-index:2;box-shadow:0 2px 5px #0006}
+.hand{font:clamp(14px,2.5cqw,19px)/1 var(--num);color:#ffe9b0;background:#2b1c10;padding:5px 10px 4px;border-radius:4px;position:absolute;top:calc(var(--w)*1.628 - 20px);z-index:2;box-shadow:0 2px 5px #0006;white-space:nowrap}
+.seat.won .hand{background:var(--red);color:#fff}.seat.won .plate{box-shadow:0 0 0 4px #ffd34d}
+.seat.out.open .cards{opacity:1;filter:brightness(.8)}
+.off{display:inline-block;background:#6b5c42;color:#fff;border-radius:3px;font:700 11px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;padding:0 4px;margin-right:5px;vertical-align:2px}
+#invite{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:#fff8df;width:max-content;max-width:60cqw}
+#invite b{display:block;font:clamp(44px,10cqw,76px)/1.05 var(--num);letter-spacing:.08em;margin-right:-.08em}#invite p{margin:4px 0 0;font-size:14px}
+.seg{display:flex;border:2px solid #cbb78f;border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;font:18px/1 var(--num);padding:9px 14px 7px;color:var(--dim)}
+.seg button+button{border-left:2px solid #cbb78f}
+.seg small{display:block;font:500 12px/1.3 "Noto Sans KR","Malgun Gothic",sans-serif;margin-top:3px}
+.seg button[aria-pressed=true]{background:#33271c;color:#fff}
 #center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:#fff8df}
 #deck{--w:clamp(30px,6cqw,46px);width:var(--w);height:calc(var(--w)*1.628);margin:0 auto 8px;position:relative}
 #deck i{position:absolute;inset:0;border-radius:4px;background:#d3231c;border:1px solid #8d120c;box-shadow:0 1px 2px #0006}
 #deck i:nth-child(2){transform:translate(-2px,-3px)}#deck i:nth-child(3){transform:translate(-4px,-6px)}
 #pot{font:40px/1 var(--num)}#center span{font-size:14px}
-#banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--paper);padding:16px 26px 15px;border-radius:6px;border-top:7px solid var(--red);text-align:center;z-index:5;box-shadow:0 10px 30px #000a;max-width:88%}
-#banner b{font:34px/1.1 var(--num);display:block}#banner.redraw{border-color:#e0a11b}
-#banner p{margin:4px 0 0;font-size:14px}#banner .gain{color:var(--win);font:22px/1.2 var(--num)}
+#banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--paper);padding:16px 26px 15px;border-radius:6px;border-top:7px solid var(--red);text-align:center;z-index:5;box-shadow:0 10px 30px #000a;width:max-content;max-width:46cqw;word-break:keep-all}
+#banner b{font:clamp(20px,4.4cqw,34px)/1.1 var(--num);display:block}#banner.redraw{border-color:#e0a11b}
+#banner p{margin:4px 0 0;font-size:14px}#banner .gain{color:var(--win);font:clamp(17px,2.8cqw,22px)/1.2 var(--num)}
 .coin{position:fixed;z-index:9;width:22px;height:22px;border-radius:50%;background:#f0b92c;border:3px dashed #fff3c4;box-shadow:0 2px 4px #0007;pointer-events:none;left:0;top:0}
 #bar{min-height:88px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 #status{font:22px/1.2 var(--num);margin-right:10px}
@@ -88,13 +98,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .t.me{border-color:var(--red);background:#ffe9dc}.t[aria-pressed=true]{outline:3px solid #1d5fa8;outline-offset:-1px}
 #detail{border-top:1px dashed #cbb78f;padding-top:10px}
 .dh{display:flex;gap:12px}.dh .pair{display:flex;gap:4px;--w:52px}
-.dh h3{font:24px/1.1 var(--num);margin:0 0 3px}.dh p{margin:0;font-size:13.5px;line-height:1.45}
+.dh h3{font:24px/1.1 var(--num);margin:0 0 3px}.dh h3 small{font:700 12px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;margin-left:7px;color:var(--dim);vertical-align:2px}.dh h3 small.ok{color:var(--red)}.dh p{margin:0;font-size:13.5px;line-height:1.45}
 .pr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .pr div{background:#f1e6c9;border-radius:5px;padding:7px 10px}.pr b{font:27px/1.1 var(--num);display:block}.pr span{font-size:12.5px;line-height:1.35;display:block}
 .need{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12.5px;--w:28px}
 .credit{font-size:11.5px;color:var(--dim);margin:0}.credit a{color:inherit}
 @media(max-width:1180px){#game{grid-template-columns:minmax(0,1fr) 360px;height:auto}#left{grid-column:1/-1;order:3;max-height:240px}#mid{height:calc(100vh - 28px);min-height:660px}}
-@media(max-width:800px){#game{display:flex;flex-direction:column;padding:8px}#mid{height:auto;min-height:0}#board{min-height:540px}.plate{min-width:0;font-size:12px;padding:3px 7px}.btn{padding:11px 12px 9px;min-width:66px;font-size:18px}#pot{font-size:30px}#bar{position:sticky;bottom:0}#right{overflow:visible}}
+@media(max-width:800px){#game{display:flex;flex-direction:column;padding:8px}#mid{height:auto;min-height:0}#board{min-height:540px}.plate{min-width:0;font-size:12px;padding:3px 7px}.plate b{display:inline-block;max-width:74px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#banner{padding:11px 12px 10px}#banner p{font-size:12.5px}.hand{padding:4px 7px 3px}.plate .chips{font-size:16px}.off{margin-right:3px;padding:0 3px;font-size:10px}.many .plate b{max-width:56px}.many .plate{padding:3px 5px}.many .hand{font-size:13px;padding:3px 5px 2px}.btn{padding:11px 12px 9px;min-width:66px;font-size:18px}#pot{font-size:30px}#bar{position:sticky;bottom:0}#right{overflow:visible}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,7 +122,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 <section id="game" class="hide">
   <aside id="left" class="paper"><h2>방 코드</h2><div class="room" id="room"></div><p class="cap">친구에게 이 코드를 알려 주세요</p><div id="log"></div></aside>
   <div id="mid">
-    <div id="board"><div id="center"><div id="deck"><i></i><i></i><i></i></div><span>판돈</span><div id="pot">0</div></div><div id="seats"></div><div id="banner" class="hide"></div></div>
+    <div id="board"><div id="center"><div id="deck"><i></i><i></i><i></i></div><span>판돈</span><div id="pot">0</div></div><div id="invite" class="hide"><span>방 코드</span><b></b><p>친구에게 이 코드를 알려 주세요</p></div><div id="seats"></div><div id="banner" class="hide"></div></div>
     <div id="bar" class="paper"><span id="status" role="status"></span><div id="actions" style="display:contents"></div></div>
   </div>
   <aside id="right" class="paper"><div id="mine"></div><div id="table"></div><div id="detail"></div>
@@ -160,7 +170,9 @@ function judgeCards(hands,noRedraw){
   return{redraw:false,caught,victim:caught?e[e.findIndex(h=>h.score===top)].name:"",winners:s.map((v,i)=>v===t?i:-1).filter(i=>i>=0),e};
 }
 /* ---------- 방장(딜러) ---------- */
-const G={players:[],phase:"wait",deck:[],curBet:0,turn:null,first:null,log:[],dead:0,dealNo:0,handNo:0,round:0,result:null,resNo:0};
+/* 시작 방식: two = 두 장 받고 한 번 베팅, one = 한 장씩 받으며 두 번 베팅 */
+const MODES={two:["두 장 시작","베팅 한 번"],one:["한 장씩","베팅 두 번"]};
+const G={mode:"two",players:[],phase:"wait",deck:[],curBet:0,turn:null,first:null,log:[],dead:0,dealNo:0,handNo:0,round:0,result:null,resNo:0};
 const alive=()=>G.players.filter(p=>p.inHand&&!p.folded);
 const potSize=()=>G.players.reduce((s,p)=>s+(p.total||0),0)+G.dead;
 const won=n=>n.toLocaleString("ko-KR");
@@ -169,13 +181,14 @@ function rnd(n){const a=new Uint32Array(1),lim=4294967296-4294967296%n;do crypto
 function shuffled(){const d=DECK.slice();for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
 function newPlayer(id,name){return{id,name,chips:START,cards:[],total:0,rb:0,act:""}}
 function pay(p,amt){amt=Math.min(amt,p.chips);p.chips-=amt;p.total+=amt;return amt}
+function setMode(m){if(Object.hasOwn(MODES,m)&&(G.phase==="wait"||G.phase==="done"))G.mode=m}
 function startHand(){
   if(G.phase!=="wait"&&G.phase!=="done")return;
   G.players=G.players.filter(p=>!p.gone);
   if(G.players.length<2)return;
   G.dead=0;G.result=null;G.handNo++;
   if(!G.players.some(p=>p.id===G.first))G.first=G.players[rnd(G.players.length)].id;
-  note("제"+G.handNo+"판 · 선 "+G.players.find(p=>p.id===G.first).name+" · 학교 "+ANTE,"head");
+  note("제"+G.handNo+"판 · "+MODES[G.mode][0]+" · 선 "+G.players.find(p=>p.id===G.first).name+" · 학교 "+ANTE,"head");
   for(const p of G.players){
     if(p.chips<ANTE){p.chips=START;note(p.name+" 칩 "+won(START)+"으로 다시 채움")}
     Object.assign(p,{inHand:true,folded:false,lost:false,total:0,cards:[],show:false});
@@ -184,11 +197,12 @@ function startHand(){
   deal(1);
 }
 function deal(round){
-  G.round=round;G.phase="bet";G.curBet=0;G.result=null;
+  const both=round===1&&G.mode==="two";
+  G.round=both?2:round;G.phase="bet";G.curBet=0;G.result=null;
   if(round===1){G.dealNo++;G.deck=shuffled();G.players.forEach(p=>{p.cards=[];p.show=false})}
   /* 선부터 시계 방향으로 한 장씩 */
   const s=Math.max(0,G.players.findIndex(p=>p.id===G.first)),n=G.players.length;
-  for(let i=0;i<n;i++){const p=G.players[(s+i)%n];if(p.inHand&&!p.folded)p.cards.push(G.deck.pop())}
+  for(let k=0;k<(both?2:1);k++)for(let i=0;i<n;i++){const p=G.players[(s+i)%n];if(p.inHand&&!p.folded)p.cards.push(G.deck.pop())}
   G.players.forEach(p=>{p.rb=0;p.acted=false;p.act=p.folded&&p.inHand?p.act:""});
   advance(s-1);
 }
@@ -230,6 +244,13 @@ function again(ms){
   G.phase="redraw";G.turn=null;
   setTimeout(()=>{if(G.phase==="redraw"){deal(1);broadcast()}},ms);
 }
+const handName=p=>p.cards.length===2?evaluate(p.cards).name:cardName(p.cards[0]);
+/* 판이 끝나면 다이한 사람까지 모두 공개 */
+function reveal(){
+  const hid=G.players.filter(p=>p.inHand&&p.cards.length&&!p.show);
+  hid.forEach(p=>p.show=true);
+  if(hid.length)note("공개 · "+hid.map(p=>p.name+" "+handName(p)+(p.folded?" (다이)":"")).join(" / "));
+}
 function showdown(){
   const a=alive(),r=judgeCards(a.map(p=>p.cards));
   a.forEach(p=>p.show=true);
@@ -237,7 +258,7 @@ function showdown(){
   if(r.redraw){
     const g=a.find(p=>evaluate(p.cards).redraw);
     G.result={kind:"redraw",title:evaluate(g.cards).name+" 재경기",sub:"판돈 "+won(potSize())+"을 그대로 두고 다시 돌립니다",wins:[]};G.resNo++;
-    note(G.result.title+" · 판돈 유지","key");
+    note(G.result.title+" · 판돈 유지","key");reveal();
     return again(6500);
   }
   if(r.caught)note(r.caught+"가 "+r.victim+"을 잡음","key");
@@ -245,6 +266,7 @@ function showdown(){
 }
 /* 올인이 있으면 낸 금액별로 판돈을 나눠 각각 승자를 정한다. 비기면 비긴 사람끼리 재경기 */
 function settle(shown,extra){
+  reveal();
   const a=alive(),gain={},refund={};let prev=0,rematch=null,dead=0;
   const give=(o,p,v)=>o[p.id]=(o[p.id]||0)+v;
   const levels=[...new Set(a.map(p=>p.total))].sort((x,y)=>x-y);
@@ -283,7 +305,7 @@ function settle(shown,extra){
   if(!wins.length){G.result=null;return}
   const w=G.players.find(p=>p.id===(wins.slice().sort((x,y)=>y.gain-x.gain)[0].id));
   G.first=w.id;
-  G.result={kind:"win",title:w.name+(shown?" "+evaluate(w.cards).name:"")+" 승",sub:extra||(shown?"":"모두 다이"),wins};
+  G.result={kind:"win",title:w.name+(shown?" "+evaluate(w.cards).name:"")+" 승",sub:extra||(shown?"":"나머지 모두 다이"),fold:!shown,wins};
 }
 function leave(id){
   const i=G.players.findIndex(p=>p.id===id);if(i<0)return;
@@ -293,7 +315,7 @@ function leave(id){
 }
 function viewFor(id){
   const me=G.players.find(p=>p.id===id);
-  return{type:"state",you:id,phase:G.phase,turn:G.turn,first:G.first,pot:potSize(),log:G.log,dealNo:G.dealNo,handNo:G.handNo,round:G.round,
+  return{type:"state",mode:G.mode,you:id,phase:G.phase,turn:G.turn,first:G.first,pot:potSize(),log:G.log,dealNo:G.dealNo,handNo:G.handNo,round:G.round,
     result:G.result,resNo:G.resNo,options:G.phase==="bet"&&G.turn===id?options(me):null,
     players:G.players.map(p=>({id:p.id,name:p.name,chips:p.chips,total:p.total,act:p.act,folded:!!p.folded,lost:!!p.lost,gone:!!p.gone,inHand:!!p.inHand,show:!!p.show,
       cards:p.cards.map(c=>p.id===id||p.show?c:null)}))};
@@ -404,24 +426,30 @@ function render(v){
   const n=v.players.length,mi=v.players.findIndex(p=>p.id===v.you),order=v.players.map((_,i)=>v.players[(mi+i)%n]);
   const fi=Math.max(0,v.players.findIndex(p=>p.id===v.first)),rank=p=>(v.players.indexOf(p)-fi+n)%n;
   const live=new Set(),fresh=[],flips=[],plates={};
-  $("pot").textContent=won(v.pot);$("center").style.visibility=v.phase==="done"&&v.result?"hidden":"";
+  /* 공개 순서: 끝까지 간 사람부터 뒤집고, 결과가 뜬 다음 다이한 사람 패를 뒤집는다 */
+  const by=f=>v.players.filter(p=>p.show&&p.id!==v.you&&f(p)).sort((a,b)=>rank(a)-rank(b)),stay=p=>!p.folded||p.lost;
+  const front=by(stay),back=by(p=>!stay(p)),fold=!!(v.result&&v.result.fold),lead=fold?0:front.length*360+500;
+  const at=p=>{const i=front.indexOf(p);return i>=0?i*360:lead+500+back.indexOf(p)*220};
+  $("pot").textContent=won(v.pot);$("center").style.visibility=v.phase==="wait"||(v.phase==="done"&&v.result)?"hidden":"";$("invite").classList.toggle("hide",v.phase!=="wait");$("invite").querySelector("b").textContent=$("room").textContent;
   $("seats").className=n>5?"many":"";$("seats").replaceChildren(...order.map((p,k)=>{
-    const me=k===0,s=el("div","seat"+(me?" me":"")+(p.id===v.turn?" turn":"")+(p.folded||p.gone?" out":"")),ang=(90+k*360/n)*Math.PI/180;
-    s.style.left=(50+38.5*Math.cos(ang))+"%";if(!me)s.style.top=(47+(n>4?33:31)*Math.sin(ang))+"%";
+    const me=k===0,s=el("div","seat"+(me?" me":"")+(p.id===v.turn?" turn":"")+(p.folded||p.gone?" out":"")+(p.show?" open":"")),ang=(90+k*360/n)*Math.PI/180;
+    s.style.left=(50+36.5*Math.cos(ang))+"%";if(!me)s.style.top=(47+(n>4?33:31)*Math.sin(ang))+"%";
     const box=el("div","cards");
     p.cards.forEach((c,i)=>{
       const key=v.dealNo+"/"+p.id+"/"+i;live.add(key);let e=cards.get(key);
       if(!e){e=cardEl(c);cards.set(key,e);fresh.push([e,rank(p)+(i&&old&&old.dealNo===v.dealNo?0:i*n),me])}
-      else if(c!=null&&e.firstChild.classList.contains("down")){face(e,c);flips.push([e,rank(p)*2+i])}
+      else if(c!=null&&e.firstChild.classList.contains("down")){face(e,c);flips.push([e,at(p)+i*150])}
       box.append(e);
     });
     s.append(box);
-    if(p.show&&p.cards.length===2){const h=el("div","hand",evaluate(p.cards).name);s.append(h);if(flips.length&&!me&&!calm)h.animate([{opacity:0,transform:"scale(1.6)"},{opacity:1,transform:"none"}],{duration:220,delay:rank(p)*360+520,fill:"backwards"})}
+    const open=p.show&&p.cards.length>0,was=old&&old.players.find(q=>q.id===p.id);
+    if(open){const h=el("div","hand",handName(p));s.append(h);if(was&&!was.show&&!me&&!calm)h.animate([{opacity:0,transform:"scale(1.6)"},{opacity:1,transform:"none"}],{duration:220,delay:at(p)+480,fill:"backwards"})}
     const pl=el("div","plate"),nm=el("div");plates[p.id]=pl;
     if(p.id===v.first&&v.handNo)nm.append(el("span","sun","선"));
-    nm.append(el("b","",p.name+(me?" (나)":"")));pl.append(nm,el("div","chips",won(p.chips)));
-    const tag=p.gone?"나감":p.lost?"패":p.act||(!p.inHand&&v.phase!=="wait"?"다음 판부터":"");
-    if(tag&&!(p.show&&!p.folded))pl.append(el("div","say",tag));
+    nm.append(el("b","",p.name+(me?" (나)":"")));const ch=el("div","chips"),tag=p.gone?"나감":p.lost?"패":p.act||(!p.inHand&&v.phase!=="wait"?"다음 판부터":"");
+    if(open&&(p.folded||p.gone))ch.append(el("span","off",p.gone?"나감":p.lost?"패":"다이"));
+    ch.append(won(p.chips));pl.append(nm,ch);
+    if(tag&&!open)pl.append(el("div","say",tag));
     s.append(pl);return s;
   }));
   for(const k of cards.keys())if(!live.has(k))cards.delete(k);
@@ -430,22 +458,22 @@ function render(v){
     fresh.forEach(([e,i,me])=>{const[x,y]=mid(e),d=i*95;
       e.animate([{transform:`translate(${dx-x}px,${dy-y}px) rotate(-150deg) scale(.6)`},{transform:"none"}],{duration:380,delay:d,easing:"cubic-bezier(.2,.8,.3,1)",fill:"backwards"});
       if(me)e.firstChild.animate([{transform:"rotateY(180deg)"},{transform:"rotateY(0)"}],{duration:420,delay:d+430,easing:"ease-in-out",fill:"backwards"})});
-    flips.forEach(([e,i])=>e.firstChild.animate([{transform:"rotateY(180deg)"},{transform:"rotateY(0)"}],{duration:420,delay:i*180,easing:"ease-in-out",fill:"backwards"}));
+    flips.forEach(([e,i])=>e.firstChild.animate([{transform:"rotateY(180deg)"},{transform:"rotateY(0)"}],{duration:420,delay:i,easing:"ease-in-out",fill:"backwards"}));
     if(old)v.players.forEach(p=>{const o=old.players.find(q=>q.id===p.id),was=o&&old.handNo===v.handNo?o.total:0;if(p.total>was)coins(plates[p.id],$("pot"),Math.min(6,1+Math.floor((p.total-was)/200)),0)});
   }
   /* 결과 */
-  const b=$("banner");
+  const b=$("banner"),crown=()=>{if(v.result&&v.result.kind==="win")v.result.wins.forEach(w=>{const s=$("seats").children[order.findIndex(p=>p.id===w.id)];if(s)s.classList.add("won")})};
   if(!v.result){b.classList.add("hide");clearTimeout(resTimer)}
   else if(!old||old.resNo!==v.resNo||!old.result){
-    clearTimeout(resTimer);const wait=calm?0:flips.length?n*360+700:250;
+    clearTimeout(resTimer);const wait=calm?0:flips.length?lead+200:250;b.classList.add("hide");
     resTimer=setTimeout(()=>{
-      b.className=v.result.kind;b.replaceChildren(el("b","",v.result.title));
+      resTimer=0;crown();b.className=v.result.kind;b.replaceChildren(el("b","",v.result.title));
       v.result.wins.forEach(w=>{const p=v.players.find(q=>q.id===w.id);if(p)b.append(el("p","gain",p.name+" +"+won(w.gain)))});
       if(v.result.sub)b.append(el("p","",v.result.sub));
       if(!calm)b.animate([{opacity:0,scale:.6},{opacity:1,scale:1.06,offset:.7},{opacity:1,scale:1}],{duration:320,easing:"ease-out"});
       v.result.wins.forEach(w=>{const s=$("seats").children[order.findIndex(p=>p.id===w.id)];if(s)coins($("pot"),s.lastChild,8,150)});
     },wait);
-  }
+  }else if(!resTimer)crown();
   /* 조작 */
   const t=v.players.find(p=>p.id===v.turn);
   $("status").textContent=v.phase==="bet"?(v.turn===v.you?"내 차례":(t?t.name:"")+" 차례"):v.phase==="redraw"?"곧 재경기를 시작합니다":v.phase==="done"?(isHost?"":"방장이 다음 판을 시작합니다"):n<2?"친구를 기다리는 중":isHost?"":"방장이 곧 시작합니다";
@@ -454,7 +482,15 @@ function render(v){
   if(v.options){
     const my=v.players[mi].chips,L={die:"다이",call:v.options.call?"콜":"체크",ping:"삥",ddadang:"따당",quarter:"쿼터",half:"하프"};
     for(const[k,amt]of Object.entries(v.options))btn(amt&&amt===my?L[k]+" 올인":L[k],amt?won(amt):"",k==="die"?"dark":k==="call"?"plain":"",()=>send(k));
-  }else if(isHost&&(v.phase==="wait"||v.phase==="done"))btn(v.phase==="wait"?"시작":"다음 판","","",()=>{startHand();broadcast()}).disabled=n<2;
+  }else if(v.phase==="wait"||v.phase==="done"){
+    const M=MODES[v.mode];
+    if(!isHost){if(M)a.append(el("span","cap","시작 방식: "+M.join(", ")))}
+    else{
+      const g=el("div","seg");g.setAttribute("role","group");g.setAttribute("aria-label","시작 방식");
+      for(const[k,m]of Object.entries(MODES)){const x=el("button","",m[0]);x.append(el("small","",m[1]));x.setAttribute("aria-pressed",k===v.mode);x.onclick=()=>{setMode(k);broadcast()};g.append(x)}
+      a.append(g);btn(v.phase==="wait"?"시작":"다음 판","","",()=>{startHand();broadcast()}).disabled=n<2;
+    }
+  }
   const lg=$("log");lg.replaceChildren(...v.log.map(x=>el("div",x.k,x.t)));lg.scrollTop=1e6;
   panel();
 }
@@ -468,7 +504,7 @@ function panel(){
   const h=el("div","mine");h.append(el("h2","","내 패"),el("strong","",mine?mine.name:my.length?cardName(my[0]):"아직 없음"));m.append(h);
   if(my.length){
     const o=A.odds,bar=el("div","odds");
-    [["w",o.win,"승"],["d",o.draw,"비김"],["l",o.lose,"패"]].forEach(([c,x,l])=>{const i=el("i",c,x>.13?l+" "+pct(x):"");i.style.width=x*100+"%";i.title=l+" "+pct(x);bar.append(i)});
+    [["w",o.win,"승"],["d",o.draw,"비김"],["l",o.lose,"패"]].forEach(([c,x,l])=>{const i=el("i",c,x>.18?l+" "+pct(x):"");i.style.width=x*100+"%";i.title=l+" "+pct(x);bar.append(i)});
     m.append(bar,el("p","cap","상대 "+opps+"명 기준"+(my.length===1?", 둘째 장까지 받았을 때 예상":"")+" · 승 "+pct(o.win)+", 비김·재경기 "+pct(o.draw)+", 패 "+pct(o.lose)));
   }else m.append(el("p","cap","패를 받으면 이길 확률이 표시됩니다. 아래 숫자는 두 장을 받았을 때 각 족보가 나올 확률입니다."));
   const pick=sel||(mine?mine.key:"g38");
@@ -483,9 +519,9 @@ function panel(){
   if(mine)$("table").append(el("p","cap","상대가 그 족보를 들었을 때 내 결과입니다. 못 나옴은 필요한 패를 내가 들고 있는 경우입니다."));
   const d=$("detail"),R=RANK[pick],made=A.made[pick]||0,oc=A.opp[pick]||0;d.replaceChildren();
   const ex=(A.need[pick]||COMBOS.filter(c=>evaluate(c).key===pick))[0],top=el("div","dh"),pair=el("div","pair"),tx=el("div");
-  pair.append(...ex.map(cardEl));tx.append(el("h3","",R.name),el("p","",R.desc));top.append(pair,tx);d.append(top);
+  pair.append(...ex.map(cardEl));const hd=el("h3","",R.name);if(my.length===2)hd.append(el("small",made?"ok":"",made?"지금 내 족보":"이번 판에는 못 만듦"));tx.append(hd,el("p","",R.desc));top.append(pair,tx);d.append(top);
   const pr=el("div","pr"),box=(p,t)=>{const x=el("div");x.append(el("b","",p),el("span","",t));pr.append(x)};
-  if(my.length===2)box(made?"완성":"0%",made?"내가 지금 들고 있는 족보":"두 장이 정해져 이번에는 만들 수 없음");
+  if(my.length===2){const B=analyze([],1),k=B.made[pick]||0;box(pct(k/B.total),`두 장을 받을 때 나올 확률 (${B.total}가지 중 ${k}가지)`)}
   else box(pct(made/A.total),my.length?`내가 완성할 확률 (남은 ${A.total}장 중 ${made}장)`:`내가 완성할 확률 (${A.total}가지 중 ${made}가지)`);
   box(pct(oc/A.oppTotal),"상대 한 명이 들고 있을 확률");d.append(pr);
   if(my.length===1&&made){const nd=el("div","need");nd.append(el("span","","필요한 패"),...A.need[pick].map(c=>cardEl(c[1])));d.append(nd)}
