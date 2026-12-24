@@ -109,6 +109,7 @@ button:focus-visible,input:focus-visible,.hand:focus-visible{outline:3px solid #
 .flag{font:14px/1 var(--brush);background:#0008;color:#fff;border-radius:5px;padding:4px 6px 2px;text-shadow:none}
 .say.mute{background:#2b1f1a;color:#fff}
 .me .say{top:-40px}
+.seat .hand:empty~.say{top:auto;bottom:calc(100% + 3px)}.seat.me .hand:empty~.say{top:auto;bottom:62px}
 .stamp{position:absolute;left:50%;top:calc(var(--w)*1.628 - 1.2em);transform:translateX(-50%) rotate(-5deg);background:#2b1f1a;color:#fff;font:clamp(15px,3.7cqmin,25px)/1 var(--brush);padding:.3em .5em .16em;border-radius:.24em;white-space:nowrap;z-index:3;box-shadow:0 2px 5px #0008}
 .me .stamp{font-size:clamp(22px,5.8cqmin,42px);top:calc(var(--w)*1.628 - 1.72em)}
 .won .stamp,.me.live .stamp{background:var(--red)}
@@ -704,7 +705,7 @@ function render(v){
     s.say.className="say"+(quiet?" mute":"")+(hidden?" hide":"");
     if(!hidden&&(s.said!==word||s.acts!==p.actNo)){s.say.textContent=word;if(o&&!calm)s.say.animate([{transform:"translateX(-50%) scale(.3)"},{transform:"translateX(-50%) scale(1.22)",offset:.55},{transform:"translateX(-50%) scale(1)"}],{duration:270,easing:"ease-out"})}
     if(o&&!fresh&&s.acts!==p.actNo&&p.id!==v.you){if(/^체크/.test(word))snd.tap();else if(quiet)snd.slide()}
-    s.said=word;s.acts=p.actNo;
+    s.said=hidden?"":word;s.acts=p.actNo;
     /* 칩 */
     const paid=p.total-(was&&o.handNo===v.handNo&&!ended?was.total:0);
     if(o&&!ended&&paid>0)toss(s.plate,$("heap"),fresh&&o.handNo!==v.handNo?1:Math.min(9,2+Math.floor(Math.log2(Math.max(1,paid/100)))),fresh?T0+rank(p)*30:0);
